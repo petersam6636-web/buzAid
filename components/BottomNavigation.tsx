@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Compass, Home, Inbox, ListChecks, UserRound } from "lucide-react";
 
 const navigationItems = [
@@ -21,6 +20,7 @@ function isRouteOrChild(pathname: string, route: string) {
 
 export default function BottomNavigation() {
   const pathname = usePathname();
+  const router = useRouter();
   const [navigationVisibility, setNavigationVisibility] = useState({
     pathname: "",
     isVisible: true,
@@ -113,9 +113,10 @@ export default function BottomNavigation() {
           const isActive = index === activeIndex;
 
           return (
-            <Link
+            <button
               key={item.href}
-              href={item.href}
+              type="button"
+              onClick={() => router.push(item.href)}
               aria-label={item.name}
               aria-current={isActive ? "page" : undefined}
               tabIndex={isVisible ? 0 : -1}
@@ -127,7 +128,7 @@ export default function BottomNavigation() {
             >
               <Icon size={23} strokeWidth={isActive ? 2.1 : 1.8} />
               <span className="sr-only">{item.name}</span>
-            </Link>
+            </button>
           );
         })}
       </nav>
