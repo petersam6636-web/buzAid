@@ -246,8 +246,7 @@ export function UserWorkspaceProvider({
           .eq("project_id", business.id)
           .eq("served", false)
           .eq("cancelled", false)
-          .order("created_at", { ascending: true })
-          .limit(5);
+          .order("created_at", { ascending: true });
         if (error) throw error;
 
         const result = (data ?? []) as UserQueuePerson[];
