@@ -71,7 +71,7 @@ export async function GET(request: Request) {
     }
 
     const routes: Record<string, string> = {
-      customer: "/customer",
+      customer: "/home",
       user: "/user",
       admin: "/admin",
     };

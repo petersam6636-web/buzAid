@@ -5,12 +5,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Loader2 } from "lucide-react";
+import { useApp } from "@/lib/useApp";
 
 type Role = "customer" | "user" | "admin";
 
 export default function RegisterPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { setUserId } = useApp();
 
   const [isLogin, setIsLogin] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -22,7 +24,7 @@ export default function RegisterPage() {
 
   function redirectUser(role: Role) {
     const routes: Record<Role, string> = {
-      customer: "/customer",
+      customer: "/home",
       user: "/user",
       admin: "/admin",
     };
@@ -64,6 +66,8 @@ export default function RegisterPage() {
 
         if (error) throw error;
 
+        setUserId(data.user.id);
+
         const { data: roleData, error: roleError } =
           await supabase
             .from("roles")
@@ -85,6 +89,8 @@ export default function RegisterPage() {
           });
 
         if (error) throw error;
+
+        if (data.user) setUserId(data.user.id);
 
         if (!data.session) {
           setMessage(
