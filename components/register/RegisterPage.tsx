@@ -254,7 +254,7 @@ export default function RegisterPage() {
         </form>
 
         <p className="text-center text-xs text-gray-500 mt-9">
-          By continuing, you agree to Buzaid's Terms of Service
+          By continuing, you agree to Buzaid&apos;s Terms of Service
           and Privacy Policy.
         </p>
 

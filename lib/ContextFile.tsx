@@ -1,15 +1,51 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppContext } from "@/lib/appContext";
 import type { ThemePreference } from "@/lib/appContext";
 import { createClient } from "@/lib/supabase/client";
 
 const THEME_STORAGE_KEY = "buzaid-theme";
+const themeListeners = new Set<() => void>();
+let currentTheme: ThemePreference | null = null;
 
 function isThemePreference(value: string | null): value is ThemePreference {
   return value === "light" || value === "dark" || value === "system";
+}
+
+function getThemeSnapshot(): ThemePreference {
+  if (typeof window === "undefined") return "system";
+  if (currentTheme !== null) return currentTheme;
+
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    currentTheme = isThemePreference(savedTheme) ? savedTheme : "system";
+  } catch (error) {
+    console.error("Unable to read the saved theme preference:", error);
+    currentTheme = "system";
+  }
+
+  return currentTheme;
+}
+
+function subscribeToTheme(listener: () => void) {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+}
+
+function updateTheme(theme: ThemePreference) {
+  currentTheme = theme;
+
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    console.error("Unable to save the theme preference:", error);
+  }
+
+  themeListeners.forEach((listener) => listener());
 }
 
 export default function AppProvider({
@@ -18,9 +54,13 @@ export default function AppProvider({
   children: React.ReactNode;
 }) {
   const [userId, setUserId] = useState("");
-  const [theme, setTheme] = useState<ThemePreference>("system");
-  const [themeReady, setThemeReady] = useState(false);
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    () => "system"
+  );
   const themeTimeout = useRef<number | null>(null);
+  const hasAppliedTheme = useRef(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -43,21 +83,6 @@ export default function AppProvider({
   }, []);
 
   useEffect(() => {
-    try {
-      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (isThemePreference(savedTheme)) {
-        setTheme(savedTheme);
-      }
-    } catch (error) {
-      console.error("Unable to read the saved theme preference:", error);
-    } finally {
-      setThemeReady(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!themeReady) return;
-
     const applyTheme = (preference: ThemePreference, animate: boolean) => {
       const root = document.documentElement;
       const prefersDark = window.matchMedia(
@@ -80,13 +105,8 @@ export default function AppProvider({
       root.dataset.theme = preference;
     };
 
-    applyTheme(theme, true);
-
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch (error) {
-      console.error("Unable to save the theme preference:", error);
-    }
+    applyTheme(theme, hasAppliedTheme.current);
+    hasAppliedTheme.current = true;
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleSystemThemeChange = () => {
@@ -97,10 +117,10 @@ export default function AppProvider({
     return () => {
       mediaQuery.removeEventListener("change", handleSystemThemeChange);
     };
-  }, [theme, themeReady]);
+  }, [theme]);
 
   return (
-    <AppContext.Provider value={{ userId, setUserId, theme, setTheme }}>
+    <AppContext.Provider value={{ userId, setUserId, theme, setTheme: updateTheme }}>
       {children}
     </AppContext.Provider>
   );

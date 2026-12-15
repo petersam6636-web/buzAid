@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Home, Inbox, ListChecks, UserRound } from "lucide-react";
@@ -21,21 +21,42 @@ function isRouteOrChild(pathname: string, route: string) {
 
 export default function BottomNavigation() {
   const pathname = usePathname();
-  const [isVisible, setIsVisible] = useState(true);
+  const [navigationVisibility, setNavigationVisibility] = useState({
+    pathname: "",
+    isVisible: true,
+  });
+  const visibilityRef = useRef(navigationVisibility);
+  const isVisible =
+    navigationVisibility.pathname === pathname
+      ? navigationVisibility.isVisible
+      : true;
 
   useEffect(() => {
+    if (hiddenRouteRoots.some((route) => isRouteOrChild(pathname, route))) {
+      return;
+    }
+
     let previousScrollY = window.scrollY;
-    setIsVisible(true);
+    let visible = true;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
       if (currentScrollY <= 20) {
-        setIsVisible(true);
+        visible = true;
       } else if (currentScrollY > previousScrollY + 6) {
-        setIsVisible(false);
+        visible = false;
       } else if (currentScrollY < previousScrollY - 6) {
-        setIsVisible(true);
+        visible = true;
+      }
+
+      if (
+        visibilityRef.current.pathname !== pathname ||
+        visible !== visibilityRef.current.isVisible
+      ) {
+        const nextVisibility = { pathname, isVisible: visible };
+        visibilityRef.current = nextVisibility;
+        setNavigationVisibility(nextVisibility);
       }
 
       previousScrollY = currentScrollY;
