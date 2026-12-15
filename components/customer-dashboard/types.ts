@@ -30,6 +30,7 @@ export type QueueCustomerPreview = {
   queueCode: string;
   serviceName: string;
   joinedAt: string;
+  served: boolean;
   status: "waiting" | "called";
 };
 

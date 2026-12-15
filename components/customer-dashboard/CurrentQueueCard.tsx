@@ -134,7 +134,8 @@ export default function CurrentQueueCard({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const visibleCustomers = customers.slice(0, 5);
+  const activeCustomers = customers.filter((customer) => !customer.served);
+  const visibleCustomers = activeCustomers.slice(0, 5);
 
   useEffect(() => {
     if (!dialogOpen) return;
@@ -177,7 +178,7 @@ export default function CurrentQueueCard({
             <button
               type="button"
               onClick={openDialog}
-              disabled={customers.length === 0 || loading}
+              disabled={activeCustomers.length === 0 || loading}
               className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
             >
               View all
@@ -256,9 +257,9 @@ export default function CurrentQueueCard({
                   All queue customers
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {customers.length} active{" "}
-                  {customers.length === 1 ? "customer" : "customers"} · oldest
-                  joiners first
+                  {activeCustomers.length} active{" "}
+                  {activeCustomers.length === 1 ? "customer" : "customers"} ·
+                  oldest joiners first
                 </p>
               </div>
               <button
@@ -277,7 +278,7 @@ export default function CurrentQueueCard({
                 className="grid grid-cols-1 gap-2"
                 aria-label="All active queue customers"
               >
-                {customers.map((customer, index) => (
+                {activeCustomers.map((customer, index) => (
                   <QueueCustomerRow
                     key={customer.id}
                     customer={customer}

@@ -425,6 +425,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-021",
         serviceName: "Consultation",
         joinedAt: minutesAgo(140),
+        served: false,
         status: "called",
       },
       {
@@ -435,6 +436,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-022",
         serviceName: "Standard haircut",
         joinedAt: minutesAgo(115),
+        served: false,
         status: "waiting",
       },
       {
@@ -445,6 +447,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-023",
         serviceName: "Hair wash",
         joinedAt: minutesAgo(95),
+        served: false,
         status: "called",
       },
       {
@@ -455,6 +458,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-024",
         serviceName: "Vehicle service",
         joinedAt: minutesAgo(80),
+        served: false,
         status: "waiting",
       },
       {
@@ -465,6 +469,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-025",
         serviceName: "Consultation",
         joinedAt: minutesAgo(60),
+        served: false,
         status: "waiting",
       },
       {
@@ -475,6 +480,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-026",
         serviceName: "Standard haircut",
         joinedAt: minutesAgo(45),
+        served: false,
         status: "waiting",
       },
       {
@@ -485,6 +491,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-027",
         serviceName: "Hair wash",
         joinedAt: minutesAgo(25),
+        served: false,
         status: "waiting",
       },
       {
@@ -495,6 +502,7 @@ function getDashboardPreview(): DashboardData {
         queueCode: "Q-028",
         serviceName: "Standard haircut",
         joinedAt: minutesAgo(8),
+        served: false,
         status: "waiting",
       },
     ],
@@ -690,7 +698,6 @@ export default function CustomerDashboardLive() {
           new Date(left.created_at).getTime() -
           new Date(right.created_at).getTime(),
       )
-      .slice(0, 5)
       .map((person) => {
         const customer = customerById.get(person.user_id);
         const status: QueueCustomerPreview["status"] = person.called_at
@@ -704,6 +711,7 @@ export default function CustomerDashboardLive() {
           queueCode: person.queue_code,
           serviceName: serviceById.get(person.service_id) ?? "Service",
           joinedAt: person.created_at,
+          served: person.served,
           status,
         };
       });
