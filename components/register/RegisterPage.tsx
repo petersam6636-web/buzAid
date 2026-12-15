@@ -11,7 +11,6 @@ type Role = "customer" | "user" | "admin";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const supabase = createClient();
   const { setUserId } = useApp();
 
   const [isLogin, setIsLogin] = useState(false);
@@ -36,15 +35,20 @@ export default function RegisterPage() {
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) throw error;
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Something went wrong.",
+      );
       setLoading(false);
     }
   }
@@ -57,6 +61,8 @@ export default function RegisterPage() {
     setMessage("");
 
     try {
+      const supabase = createClient();
+
       if (isLogin) {
         const { data, error } =
           await supabase.auth.signInWithPassword({

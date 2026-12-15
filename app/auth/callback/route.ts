@@ -1,9 +1,11 @@
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 export async function GET(request: Request) {
+  await connection();
+
   try {
     const url = new URL(request.url);
     const code = url.searchParams.get("code");

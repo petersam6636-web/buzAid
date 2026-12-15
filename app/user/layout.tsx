@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import UserNavigation from "@/components/UserNavigation";
@@ -30,11 +31,28 @@ function getSafeImageUrl(value: string | null): string | null {
   }
 }
 
-export default async function UserLayout({
+export default function UserLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500 dark:bg-[#0B1220] dark:text-slate-400"
+          role="status"
+        >
+          Loading your workspace…
+        </div>
+      }
+    >
+      <UserWorkspaceLayout>{children}</UserWorkspaceLayout>
+    </Suspense>
+  );
+}
+
+async function UserWorkspaceLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
   const {
     data: { user },

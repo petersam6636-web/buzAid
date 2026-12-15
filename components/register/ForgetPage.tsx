@@ -1,12 +1,13 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Loader2 } from "lucide-react";
 
 export default function ForgetPage() {
-  const supabase = createClient();
+  const supabaseRef = useRef<ReturnType<typeof createClient> | null>(null);
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -17,20 +18,46 @@ export default function ForgetPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setRecovery(true);
-    });
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
 
-    const { data } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "PASSWORD_RECOVERY" && session) {
+    void Promise.resolve()
+      .then(() => {
+      const supabase = createClient();
+      if (!active) return;
+
+      supabaseRef.current = supabase;
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (active && event === "PASSWORD_RECOVERY" && session) {
           setRecovery(true);
         }
-      }
-    );
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
 
-    return () => data.subscription.unsubscribe();
-  }, [supabase]);
+      return supabase.auth.getSession().then(({ data: sessionData, error }) => {
+        if (error) {
+          setError(error.message);
+        } else if (active && sessionData.session) {
+          setRecovery(true);
+        }
+      });
+      })
+      .catch((clientError: unknown) => {
+      if (active) {
+        setError(
+          clientError instanceof Error
+            ? clientError.message
+            : "Supabase authentication is unavailable.",
+        );
+      }
+      });
+
+    return () => {
+      active = false;
+      supabaseRef.current = null;
+      unsubscribe?.();
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,6 +67,13 @@ export default function ForgetPage() {
     setMessage("");
 
     try {
+      const supabase = supabaseRef.current;
+      if (!supabase) {
+        throw new Error(
+          "Supabase authentication is unavailable. Check the project configuration and try again.",
+        );
+      }
+
       if (recovery) {
         const { error } = await supabase.auth.updateUser({
           password,

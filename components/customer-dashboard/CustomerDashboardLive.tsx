@@ -49,6 +49,19 @@ type BusinessRow = Pick<
 type ServiceRow = Pick<Service, "id" | "project_id" | "service_name">;
 type QueueState = QueueCardData["status"];
 
+function getErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof Error) return error.message;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+  return fallback;
+}
+
 const EMPTY_STATUS: QueueStatusCounts = {
   waiting: 0,
   called: 0,
@@ -411,6 +424,7 @@ export default function CustomerDashboardLive() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [realtimeError, setRealtimeError] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(true);
   const [live, setLive] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -420,6 +434,17 @@ export default function CustomerDashboardLive() {
     let active = true;
     let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
     let channel: ReturnType<typeof supabase.channel> | undefined;
+
+    const scheduleRefresh = () => {
+      if (refreshTimeout) clearTimeout(refreshTimeout);
+      refreshTimeout = setTimeout(() => {
+        void load().catch((loadError: unknown) => {
+          if (active) {
+            setError(getErrorMessage(loadError, "Unable to refresh your dashboard."));
+          }
+        });
+      }, 150);
+    };
 
     const load = async () => {
       const {
@@ -462,38 +487,29 @@ export default function CustomerDashboardLive() {
               table: "service_queues",
               filter: `user_id=eq.${userId}`,
             },
-            () => {
-              if (refreshTimeout) clearTimeout(refreshTimeout);
-              refreshTimeout = setTimeout(() => {
-                void load().catch((loadError: unknown) => {
-                  if (active) {
-                    setError(
-                      loadError instanceof Error
-                        ? loadError.message
-                        : "Unable to refresh your dashboard.",
-                    );
-                  }
-                });
-              }, 150);
-            },
+            scheduleRefresh,
           )
           .subscribe((status) => {
             if (!active) return;
             setLive(status === "SUBSCRIBED");
-            if (
+            if (status === "SUBSCRIBED") {
+              setRealtimeError(null);
+              scheduleRefresh();
+            } else if (
               status === "CHANNEL_ERROR" ||
               status === "TIMED_OUT" ||
               status === "CLOSED"
             ) {
-              setError("Live queue updates are unavailable right now.");
+              setRealtimeError("Live queue updates are unavailable right now.");
             }
           });
       } catch (loadError) {
         if (active) {
           setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "Unable to load your customer dashboard.",
+            getErrorMessage(
+              loadError,
+              "Unable to load your customer dashboard.",
+            ),
           );
           setLoading(false);
         }
@@ -579,6 +595,7 @@ export default function CustomerDashboardLive() {
           className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`}
         />
         {error ??
+          realtimeError ??
           (live
             ? "Live queue updates connected"
             : "Connecting to live queue updates…")}
