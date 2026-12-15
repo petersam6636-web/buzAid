@@ -1,5 +1,4 @@
-import { CustomerDashboardLive } from "@/components/customer-dashboard";
 
 export default function CustomerQueuePage() {
-  return <CustomerDashboardLive />;
+  return <p>You are customer <span className="font-semibold">John Doe</span>!</p>;
 }
