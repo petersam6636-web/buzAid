@@ -1,0 +1,589 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import type {
+  BusinessProfile,
+  Service,
+  ServiceQueue,
+} from "@/types";
+import type {
+  CustomerActivityItem,
+  CustomerDashboardProps,
+  MessagePreview,
+  QueueActivityPoint,
+  QueueCardData,
+  QueueStatusCounts,
+  SavedBusinessPreview,
+} from "./types";
+import CustomerDashboard from "./CustomerDashboard";
+
+type DashboardData = CustomerDashboardProps;
+type QueueRow = Pick<
+  ServiceQueue,
+  | "id"
+  | "user_id"
+  | "name"
+  | "project_id"
+  | "service_id"
+  | "queue_code"
+  | "served"
+  | "served_at"
+  | "created_at"
+  | "cancelled"
+  | "cancelled_at"
+  | "called_at"
+>;
+type BusinessRow = Pick<
+  BusinessProfile,
+  | "id"
+  | "business_name"
+  | "category"
+  | "country"
+  | "city"
+  | "town"
+  | "village"
+  | "suburb"
+>;
+type ServiceRow = Pick<Service, "id" | "project_id" | "service_name">;
+type QueueState = QueueCardData["status"];
+
+const EMPTY_STATUS: QueueStatusCounts = {
+  waiting: 0,
+  called: 0,
+  served: 0,
+  cancelled: 0,
+};
+
+function getLocalDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getQueueStatus(queue: QueueRow): QueueState {
+  if (queue.served) return "served";
+  if (queue.cancelled) return "cancelled";
+  if (queue.called_at) return "called";
+  return "waiting";
+}
+
+function toBusinessPreview(business: BusinessRow): SavedBusinessPreview {
+  const location = [
+    business.suburb,
+    business.village,
+    business.town,
+    business.city,
+    business.country,
+  ].find((part) => part?.trim());
+
+  return {
+    id: business.id,
+    businessName: business.business_name,
+    category: business.category,
+    city: location ?? null,
+    photoUrl: null,
+    href: `/businesses/${business.id}`,
+  };
+}
+
+function makeQueueActivity(queues: QueueRow[]): QueueActivityPoint[] {
+  const today = new Date();
+  const countsByDate = new Map<string, number>();
+  const days: QueueActivityPoint[] = [];
+
+  for (let daysAgo = 6; daysAgo >= 0; daysAgo -= 1) {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - daysAgo,
+    );
+    const key = getLocalDateKey(date);
+    countsByDate.set(key, 0);
+    days.push({
+      label: date.toLocaleDateString("en-GH", { weekday: "short" }),
+      queues: 0,
+    });
+  }
+
+  for (const queue of queues) {
+    const date = new Date(queue.created_at);
+    const key = getLocalDateKey(date);
+    if (countsByDate.has(key)) {
+      countsByDate.set(key, (countsByDate.get(key) ?? 0) + 1);
+    }
+  }
+
+  return days.map((day, index) => {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - (6 - index),
+    );
+    return { ...day, queues: countsByDate.get(getLocalDateKey(date)) ?? 0 };
+  });
+}
+
+async function loadDashboardData(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+  metadata: Record<string, unknown>,
+): Promise<DashboardData> {
+  const [
+    roleResult,
+    queueResult,
+    savedResult,
+    membershipResult,
+    discoveredResult,
+  ] = await Promise.all([
+    supabase
+      .from("roles")
+      .select("user_name, photo")
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabase
+      .from("service_queues")
+      .select(
+        "id, user_id, name, project_id, service_id, queue_code, served, served_at, created_at, cancelled, cancelled_at, called_at",
+      )
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("saved_businesses")
+      .select("project_id")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("conversation_members")
+      .select("conversation_id")
+      .eq("user_id", userId)
+      .limit(100),
+    supabase
+      .from("business_profiles")
+      .select(
+        "id, business_name, category, country, city, town, village, suburb",
+      )
+      .order("created_at", { ascending: false })
+      .limit(8),
+  ]);
+
+  if (roleResult.error) throw roleResult.error;
+  if (queueResult.error) throw queueResult.error;
+  if (savedResult.error) throw savedResult.error;
+  if (membershipResult.error) throw membershipResult.error;
+  if (discoveredResult.error) throw discoveredResult.error;
+
+  const queues = (queueResult.data ?? []) as QueueRow[];
+  const savedBusinessIds = [
+    ...new Set((savedResult.data ?? []).map((saved) => saved.project_id)),
+  ];
+  const discoveredBusinesses = (discoveredResult.data ?? []) as BusinessRow[];
+  const conversationIds = [
+    ...new Set((membershipResult.data ?? []).map((member) => member.conversation_id)),
+  ];
+  const businessIds = [
+    ...new Set([
+      ...discoveredBusinesses.map((business) => business.id),
+      ...savedBusinessIds,
+      ...queues.map((queue) => queue.project_id),
+    ]),
+  ];
+
+  const [businessResult, serviceResult, messageResult] = await Promise.all([
+    businessIds.length
+      ? supabase
+          .from("business_profiles")
+          .select(
+            "id, business_name, category, country, city, town, village, suburb",
+          )
+          .in("id", businessIds)
+      : Promise.resolve({ data: [], error: null }),
+    businessIds.length
+      ? supabase
+          .from("services")
+          .select("id, project_id, service_name")
+          .in("project_id", businessIds)
+      : Promise.resolve({ data: [], error: null }),
+    conversationIds.length
+      ? supabase
+          .from("messages")
+          .select("id, conversation_id, sender_id, content, is_read, created_at")
+          .in("conversation_id", conversationIds)
+          .order("created_at", { ascending: false })
+          .limit(100)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (businessResult.error) throw businessResult.error;
+  if (serviceResult.error) throw serviceResult.error;
+  if (messageResult.error) throw messageResult.error;
+
+  const businesses = (businessResult.data ?? []) as BusinessRow[];
+  const services = (serviceResult.data ?? []) as ServiceRow[];
+  const serviceById = new Map(services.map((service) => [service.id, service]));
+  const businessById = new Map(
+    businesses.map((business) => [business.id, business]),
+  );
+  const orderedQueues = [...queues].sort(
+    (left, right) =>
+      new Date(left.created_at).getTime() - new Date(right.created_at).getTime(),
+  );
+  const activeQueueRows = orderedQueues.filter(
+    (queue) => !queue.served && !queue.cancelled,
+  );
+  const activeQueueIds = new Set(activeQueueRows.map((queue) => queue.id));
+  const queueStatus = { ...EMPTY_STATUS };
+  const serviceCounts = new Map<string, number>();
+
+  for (const queue of queues) {
+    const status = getQueueStatus(queue);
+    queueStatus[status] += 1;
+    const serviceName = serviceById.get(queue.service_id)?.service_name;
+    if (serviceName) {
+      serviceCounts.set(serviceName, (serviceCounts.get(serviceName) ?? 0) + 1);
+    }
+  }
+
+  const latestActiveQueue = [...queues]
+    .filter((queue) => activeQueueIds.has(queue.id))
+    .sort(
+      (left, right) =>
+        new Date(right.created_at).getTime() -
+        new Date(left.created_at).getTime(),
+    )[0];
+  const currentQueueRow = latestActiveQueue ?? queues[0] ?? null;
+  let currentQueue: QueueCardData | null = null;
+
+  if (currentQueueRow) {
+    const service = serviceById.get(currentQueueRow.service_id);
+    const business = businessById.get(currentQueueRow.project_id);
+    const sameServiceQueueIndex = activeQueueRows
+      .filter(
+        (queue) =>
+          queue.project_id === currentQueueRow.project_id &&
+          queue.service_id === currentQueueRow.service_id,
+      )
+      .findIndex((queue) => queue.id === currentQueueRow.id);
+
+    currentQueue = {
+      id: currentQueueRow.id,
+      queueCode: currentQueueRow.queue_code,
+      serviceName: service?.service_name ?? "Service",
+      businessName: business?.business_name ?? "Business",
+      createdAt: currentQueueRow.created_at,
+      status: getQueueStatus(currentQueueRow),
+      position:
+        sameServiceQueueIndex >= 0 ? sameServiceQueueIndex + 1 : null,
+      peopleAhead: sameServiceQueueIndex >= 0 ? sameServiceQueueIndex : null,
+    };
+  }
+
+  const incomingMessages = (messageResult.data ?? []).filter(
+    (message) => message.sender_id !== userId,
+  );
+  const latestMessagesByConversation = new Map<
+    string,
+    (typeof incomingMessages)[number]
+  >();
+  const unreadByConversation = new Map<string, number>();
+
+  for (const message of incomingMessages) {
+    if (!message.is_read) {
+      unreadByConversation.set(
+        message.conversation_id,
+        (unreadByConversation.get(message.conversation_id) ?? 0) + 1,
+      );
+    }
+    if (!latestMessagesByConversation.has(message.conversation_id)) {
+      latestMessagesByConversation.set(message.conversation_id, message);
+    }
+  }
+
+  const senderIds = [
+    ...new Set(
+      [...latestMessagesByConversation.values()].map(
+        (message) => message.sender_id,
+      ),
+    ),
+  ];
+  const senderResult = senderIds.length
+    ? await supabase
+        .from("roles")
+        .select("user_id, user_name, photo")
+        .in("user_id", senderIds)
+    : { data: [], error: null };
+  if (senderResult.error) throw senderResult.error;
+
+  const senderById = new Map(
+    (senderResult.data ?? []).map((sender) => [sender.user_id, sender]),
+  );
+  const messages: MessagePreview[] = [
+    ...latestMessagesByConversation.values(),
+  ]
+    .map((message) => {
+      const sender = senderById.get(message.sender_id);
+      return {
+        id: message.id,
+        conversationId: message.conversation_id,
+        senderName: sender?.user_name || "Business",
+        senderPhoto: sender?.photo ?? null,
+        preview: message.content?.trim() || "Sent an attachment",
+        createdAt: message.created_at,
+        unreadCount: unreadByConversation.get(message.conversation_id) ?? 0,
+      };
+    })
+    .sort(
+      (left, right) =>
+        new Date(right.createdAt).getTime() -
+        new Date(left.createdAt).getTime(),
+    );
+
+  const profileName =
+    roleResult.data?.user_name ||
+    (typeof metadata.full_name === "string" ? metadata.full_name : null) ||
+    (typeof metadata.name === "string" ? metadata.name : null) ||
+    "Customer";
+  const recentActivity: CustomerActivityItem[] = queues
+    .slice(0, 5)
+    .map((queue) => {
+      const status = getQueueStatus(queue);
+      const serviceName =
+        serviceById.get(queue.service_id)?.service_name ?? "Service";
+      const businessName =
+        businessById.get(queue.project_id)?.business_name ?? "Business";
+
+      return {
+        id: queue.id,
+        title:
+          status === "served"
+            ? "Service completed"
+            : status === "cancelled"
+              ? "Queue cancelled"
+              : status === "called"
+                ? "You were called"
+                : "Joined a queue",
+        description: `${serviceName} at ${businessName}`,
+        createdAt: queue.served_at ?? queue.cancelled_at ?? queue.created_at,
+        status:
+          status === "served"
+            ? "success"
+            : status === "cancelled"
+              ? "cancelled"
+              : status === "waiting"
+                ? "pending"
+                : "info",
+      };
+    });
+
+  const savedBusinesses: SavedBusinessPreview[] = savedBusinessIds
+    .map((id) => businessById.get(id))
+    .filter((business): business is BusinessRow => Boolean(business))
+    .map(toBusinessPreview);
+
+  return {
+    profile: {
+      name: profileName,
+      photo: roleResult.data?.photo ?? null,
+    },
+    currentQueue,
+    activeQueues: queueStatus.waiting + queueStatus.called,
+    completedQueues: queueStatus.served,
+    queueActivity: makeQueueActivity(queues),
+    queueStatus,
+    businesses: discoveredBusinesses.map(toBusinessPreview),
+    popularServices: [...serviceCounts.entries()]
+      .map(([serviceName, queueCount]) => ({ serviceName, queueCount }))
+      .sort((left, right) => right.queueCount - left.queueCount)
+      .slice(0, 5),
+    savedBusinesses,
+    messages,
+    unreadMessages: [...unreadByConversation.values()].reduce(
+      (total, count) => total + count,
+      0,
+    ),
+    recentActivity,
+  };
+}
+
+export default function CustomerDashboardLive() {
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(true);
+  const [live, setLive] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+    let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+
+    const load = async () => {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) {
+        if (active) {
+          setSignedIn(false);
+          setLoading(false);
+        }
+        return null;
+      }
+
+      setSignedIn(true);
+      const metadata =
+        user.user_metadata as Record<string, unknown>;
+      const result = await loadDashboardData(supabase, user.id, metadata);
+      if (active) {
+        setDashboard(result);
+        setError(null);
+        setLoading(false);
+      }
+      return user.id;
+    };
+
+    const start = async () => {
+      try {
+        const userId = await load();
+        if (!userId || !active) return;
+
+        channel = supabase
+          .channel(`customer-dashboard-${userId}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "service_queues",
+              filter: `user_id=eq.${userId}`,
+            },
+            () => {
+              if (refreshTimeout) clearTimeout(refreshTimeout);
+              refreshTimeout = setTimeout(() => {
+                void load().catch((loadError: unknown) => {
+                  if (active) {
+                    setError(
+                      loadError instanceof Error
+                        ? loadError.message
+                        : "Unable to refresh your dashboard.",
+                    );
+                  }
+                });
+              }, 150);
+            },
+          )
+          .subscribe((status) => {
+            if (!active) return;
+            setLive(status === "SUBSCRIBED");
+            if (
+              status === "CHANNEL_ERROR" ||
+              status === "TIMED_OUT" ||
+              status === "CLOSED"
+            ) {
+              setError("Live queue updates are unavailable right now.");
+            }
+          });
+      } catch (loadError) {
+        if (active) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Unable to load your customer dashboard.",
+          );
+          setLoading(false);
+        }
+      }
+    };
+
+    void start();
+
+    return () => {
+      active = false;
+      if (refreshTimeout) clearTimeout(refreshTimeout);
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [attempt]);
+
+  if (loading) {
+    return (
+      <main
+        className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 dark:bg-[#080E19]"
+        role="status"
+      >
+        <div className="flex items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+          Loading your dashboard…
+        </div>
+      </main>
+    );
+  }
+
+  if (!signedIn) {
+    return (
+      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-4 text-center dark:bg-[#080E19]">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          Sign in to view your dashboard
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
+          Your queues, saved businesses and messages are available after you
+          sign in.
+        </p>
+        <Link
+          href="/"
+          className="mt-5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Go to home
+        </Link>
+      </main>
+    );
+  }
+
+  if (error && !dashboard) {
+    return (
+      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-4 text-center dark:bg-[#080E19]">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          We couldn’t load your dashboard
+        </h1>
+        <p className="mt-2 max-w-lg text-sm text-rose-600 dark:text-rose-400">
+          {error}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setLoading(true);
+            setError(null);
+            setAttempt((value) => value + 1);
+          }}
+          className="mt-5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Try again
+        </button>
+      </main>
+    );
+  }
+
+  if (!dashboard) return null;
+
+  return (
+    <>
+      <div
+        className="flex items-center justify-center gap-2 bg-slate-50 px-4 pt-4 text-xs text-slate-500 dark:bg-[#080E19] dark:text-slate-400"
+        role="status"
+      >
+        <span
+          className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`}
+        />
+        {error ??
+          (live
+            ? "Live queue updates connected"
+            : "Connecting to live queue updates…")}
+      </div>
+      <CustomerDashboard {...dashboard} />
+    </>
+  );
+}

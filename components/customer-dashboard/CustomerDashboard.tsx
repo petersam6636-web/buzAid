@@ -1,0 +1,156 @@
+
+import Image from "next/image";
+import {
+  ArrowUpRight,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
+
+import CurrentQueueCard from "./CurrentQueueCard";
+import ActiveQueuesCard from "./ActiveQueuesCard";
+import CompletedQueuesCard from "./CompletedQueuesCard";
+import QueueActivityChart from "./QueueActivityChart";
+import QueueStatusChart from "./QueueStatusChart";
+import DiscoverBusinessesCard from "./DiscoverBusinessesCard";
+import PopularServicesChart from "./PopularServicesChart";
+import SavedBusinessesCard from "./SavedBusinessCard";
+import MessagesCard from "./MessagesCard";
+import CustomerActivityCard from "./CustomerActivityCard";
+
+import type { CustomerDashboardProps } from "./types";
+
+export default function CustomerDashboard({
+  profile,
+  currentQueue,
+  activeQueues,
+  completedQueues,
+  queueActivity,
+  queueStatus,
+  businesses,
+  popularServices,
+  savedBusinesses,
+  messages,
+  unreadMessages,
+  recentActivity,
+}: CustomerDashboardProps) {
+  const firstName = profile.name.trim().split(/\s+/)[0] || "Customer";
+
+  return (
+    <main className="min-h-screen bg-[#F7F9FD] px-4 pb-12 pt-6 dark:bg-[#080E19] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1500px]">
+
+        {/* DASHBOARD INTRODUCTION */}
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
+              <Sparkles size={12} />
+              CUSTOMER DASHBOARD
+            </div>
+
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+              Welcome back, {firstName}
+            </h1>
+
+            <p className="mt-1.5 max-w-xl text-sm text-slate-500 dark:text-slate-400">
+              Manage your queues, discover businesses and stay connected with Buz|Aid.
+            </p>
+          </div>
+
+          {/* CUSTOMER PROFILE */}
+          <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 pr-4 shadow-sm dark:border-slate-800 dark:bg-[#101827]">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+              {profile.photo ? (
+                <Image
+                  src={profile.photo}
+                  alt={profile.name}
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <UserRound size={19} />
+              )}
+            </div>
+
+            <div className="min-w-0">
+              <p className="max-w-[145px] truncate text-xs font-bold text-slate-900 dark:text-white">
+                {profile.name}
+              </p>
+
+              <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                Customer account
+              </p>
+            </div>
+
+            <ArrowUpRight
+              size={15}
+              className="ml-1 text-slate-400"
+            />
+          </div>
+        </div>
+
+        {/* BENTO GRID */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12">
+
+          {/* 01. CURRENT QUEUE */}
+          <div className="min-w-0 md:col-span-2 xl:col-span-6">
+            <CurrentQueueCard
+              profile={profile}
+              queue={currentQueue}
+            />
+          </div>
+
+          {/* 02. ACTIVE QUEUES */}
+          <div className="min-w-0 xl:col-span-3">
+            <ActiveQueuesCard count={activeQueues} />
+          </div>
+
+          {/* 03. COMPLETED QUEUES */}
+          <div className="min-w-0 xl:col-span-3">
+            <CompletedQueuesCard count={completedQueues} />
+          </div>
+
+          {/* 04. QUEUE ACTIVITY */}
+          <div className="min-w-0 md:col-span-2 xl:col-span-7">
+            <QueueActivityChart data={queueActivity} />
+          </div>
+
+          {/* 05. QUEUE STATUS */}
+          <div className="min-w-0 xl:col-span-5">
+            <QueueStatusChart counts={queueStatus} />
+          </div>
+
+          {/* 06. DISCOVER BUSINESSES */}
+          <div className="min-w-0 md:col-span-2 xl:col-span-6">
+            <DiscoverBusinessesCard businesses={businesses} />
+          </div>
+
+          {/* 07. POPULAR SERVICES */}
+          <div className="min-w-0 md:col-span-2 xl:col-span-6">
+            <PopularServicesChart data={popularServices} />
+          </div>
+
+          {/* 08. SAVED BUSINESSES */}
+          <div className="min-w-0 xl:col-span-4">
+            <SavedBusinessesCard businesses={savedBusinesses} />
+          </div>
+
+          {/* 09. MESSAGES */}
+          <div className="min-w-0 xl:col-span-4">
+            <MessagesCard
+              messages={messages}
+              unreadCount={unreadMessages}
+            />
+          </div>
+
+          {/* 10. CUSTOMER ACTIVITY */}
+          <div className="min-w-0 xl:col-span-4">
+            <CustomerActivityCard activities={recentActivity} />
+          </div>
+
+        </div>
+      </div>
+    </main>
+  );
+}

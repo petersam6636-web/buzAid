@@ -1,5 +1,5 @@
-import SectionPlaceholder from "@/components/SectionPlaceholder";
+import { CustomerDashboardLive } from "@/components/customer-dashboard";
 
 export default function QueuePage() {
-  return <SectionPlaceholder title="Queue" />;
+  return <CustomerDashboardLive />;
 }
