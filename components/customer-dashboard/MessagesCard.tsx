@@ -13,16 +13,18 @@ import type { MessagePreview } from "./types";
 type Props = {
   messages: MessagePreview[];
   unreadCount: number;
+  inboxHref: string;
 };
 
 export default function MessagesCard({
   messages,
   unreadCount,
+  inboxHref,
 }: Props) {
   return (
     <DashboardCard
       title="Messages"
-      description="Your latest conversations"
+      description="Latest messages received in your inbox"
       icon={<MessageCircle size={19} />}
       action={
         <div className="flex items-center gap-2">
@@ -33,7 +35,8 @@ export default function MessagesCard({
           )}
 
           <Link
-            href="/inbox"
+            href={inboxHref}
+            aria-label="Open inbox"
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-500/10"
           >
             <ArrowRight size={17} />
@@ -49,11 +52,11 @@ export default function MessagesCard({
           />
 
           <p className="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            No conversations yet
+            No messages received yet
           </p>
 
           <p className="mt-1 text-[11px] text-slate-400">
-            Your business conversations will appear here.
+            Messages you receive from businesses will appear here.
           </p>
 
           <Link
@@ -65,12 +68,12 @@ export default function MessagesCard({
         </div>
       ) : (
         <div className="space-y-1">
-          {messages.slice(0, 4).map((message) => (
+          {messages.slice(0, 5).map((message) => (
             <Link
               key={message.id}
               href={
                 message.href ??
-                `/inbox?conversationId=${message.conversationId}`
+                `${inboxHref}?conversationId=${encodeURIComponent(message.conversationId)}`
               }
               className="group flex items-center gap-3 rounded-xl p-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
             >
@@ -90,11 +93,11 @@ export default function MessagesCard({
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                <p className="truncate whitespace-nowrap text-xs font-bold text-slate-900 dark:text-white">
                   {message.senderName}
                 </p>
 
-                <p className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-1 truncate whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400">
                   {message.preview}
                 </p>
               </div>

@@ -44,7 +44,7 @@ export default function UserNavigation() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-blue-900/60 bg-[#0B1220] px-5 py-8 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-blue-500 bg-blue-600 px-5 py-8 lg:flex">
         <Link
           href="/user/queue"
           prefetch
@@ -52,7 +52,7 @@ export default function UserNavigation() {
         >
           Buzaid
         </Link>
-        <p className="mt-1 px-3 text-xs font-medium text-blue-100/70">
+        <p className="mt-1 px-3 text-xs font-medium text-blue-100">
           Business dashboard
         </p>
 
@@ -62,7 +62,7 @@ export default function UserNavigation() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-12 rounded-xl bg-blue-600 shadow-lg shadow-blue-500/30 transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-x-0 top-0 h-12 rounded-xl bg-blue-700 shadow-lg shadow-blue-950/25 transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
             style={{ transform: `translateY(${activeIndex * 48}px)` }}
           />
           {navigationItems.map((item, index) => {
@@ -76,13 +76,21 @@ export default function UserNavigation() {
                 prefetch
                 onClick={() => setPendingNavigation({ pathname, href: item.href })}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative z-10 flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-[30ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`group relative z-10 flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-[30ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isActive
                     ? "text-white"
-                    : "text-blue-100/80 hover:bg-blue-900/60 hover:text-white"
+                    : "text-white/90 hover:bg-blue-700/70 hover:text-white"
                 }`}
               >
-                <Icon size={19} strokeWidth={isActive ? 2.1 : 1.8} />
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                    isActive
+                      ? "bg-white text-blue-700 shadow-sm"
+                      : "bg-blue-500 text-white transition-colors group-hover:bg-blue-400"
+                  }`}
+                >
+                  <Icon size={19} strokeWidth={isActive ? 2.1 : 1.8} />
+                </span>
                 {item.name}
               </Link>
             );

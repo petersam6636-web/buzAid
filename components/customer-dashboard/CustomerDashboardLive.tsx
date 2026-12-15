@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type {
   BusinessProfile,
@@ -19,7 +20,7 @@ import type {
 } from "./types";
 import CustomerDashboard from "./CustomerDashboard";
 
-type DashboardData = CustomerDashboardProps;
+type DashboardData = Omit<CustomerDashboardProps, "inboxHref">;
 type QueueRow = Pick<
   ServiceQueue,
   | "id"
@@ -296,29 +297,11 @@ async function loadDashboardData(
   const incomingMessages = (messageResult.data ?? []).filter(
     (message) => message.sender_id !== userId,
   );
-  const latestMessagesByConversation = new Map<
-    string,
-    (typeof incomingMessages)[number]
-  >();
-  const unreadByConversation = new Map<string, number>();
-
-  for (const message of incomingMessages) {
-    if (!message.is_read) {
-      unreadByConversation.set(
-        message.conversation_id,
-        (unreadByConversation.get(message.conversation_id) ?? 0) + 1,
-      );
-    }
-    if (!latestMessagesByConversation.has(message.conversation_id)) {
-      latestMessagesByConversation.set(message.conversation_id, message);
-    }
-  }
-
+  const unreadMessages = incomingMessages.filter((message) => !message.is_read).length;
+  const latestMessages = incomingMessages.slice(0, 5);
   const senderIds = [
     ...new Set(
-      [...latestMessagesByConversation.values()].map(
-        (message) => message.sender_id,
-      ),
+      latestMessages.map((message) => message.sender_id),
     ),
   ];
   const senderResult = senderIds.length
@@ -332,26 +315,18 @@ async function loadDashboardData(
   const senderById = new Map(
     (senderResult.data ?? []).map((sender) => [sender.user_id, sender]),
   );
-  const messages: MessagePreview[] = [
-    ...latestMessagesByConversation.values(),
-  ]
-    .map((message) => {
-      const sender = senderById.get(message.sender_id);
-      return {
-        id: message.id,
-        conversationId: message.conversation_id,
-        senderName: sender?.user_name || "Business",
-        senderPhoto: sender?.photo ?? null,
-        preview: message.content?.trim() || "Sent an attachment",
-        createdAt: message.created_at,
-        unreadCount: unreadByConversation.get(message.conversation_id) ?? 0,
-      };
-    })
-    .sort(
-      (left, right) =>
-        new Date(right.createdAt).getTime() -
-        new Date(left.createdAt).getTime(),
-    );
+  const messages: MessagePreview[] = latestMessages.map((message) => {
+    const sender = senderById.get(message.sender_id);
+    return {
+      id: message.id,
+      conversationId: message.conversation_id,
+      senderName: sender?.user_name || "Business",
+      senderPhoto: sender?.photo ?? null,
+      preview: message.content?.trim() || "Sent an attachment",
+      createdAt: message.created_at,
+      unreadCount: message.is_read ? 0 : 1,
+    };
+  });
 
   const profileName =
     roleResult.data?.user_name ||
@@ -412,15 +387,13 @@ async function loadDashboardData(
       .slice(0, 5),
     savedBusinesses,
     messages,
-    unreadMessages: [...unreadByConversation.values()].reduce(
-      (total, count) => total + count,
-      0,
-    ),
+    unreadMessages,
     recentActivity,
   };
 }
 
 export default function CustomerDashboardLive() {
+  const pathname = usePathname();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -584,6 +557,9 @@ export default function CustomerDashboardLive() {
   }
 
   if (!dashboard) return null;
+  const inboxHref = pathname.startsWith("/user/")
+    ? "/user/inbox"
+    : "/indox";
 
   return (
     <>
@@ -600,7 +576,7 @@ export default function CustomerDashboardLive() {
             ? "Live queue updates connected"
             : "Connecting to live queue updates…")}
       </div>
-      <CustomerDashboard {...dashboard} />
+      <CustomerDashboard {...dashboard} inboxHref={inboxHref} />
     </>
   );
 }

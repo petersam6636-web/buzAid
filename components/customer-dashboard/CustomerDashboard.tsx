@@ -21,6 +21,7 @@ import type { CustomerDashboardProps } from "./types";
 
 export default function CustomerDashboard({
   profile,
+  inboxHref,
   currentQueue,
   activeQueues,
   completedQueues,
@@ -141,6 +142,7 @@ export default function CustomerDashboard({
             <MessagesCard
               messages={messages}
               unreadCount={unreadMessages}
+              inboxHref={inboxHref}
             />
           </div>
 

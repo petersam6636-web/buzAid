@@ -71,6 +71,7 @@ export type CustomerActivityItem = {
 
 export type CustomerDashboardProps = {
   profile: CustomerProfile;
+  inboxHref: string;
 
   currentQueue: QueueCardData | null;
 
