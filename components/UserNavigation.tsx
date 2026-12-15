@@ -44,15 +44,15 @@ export default function UserNavigation() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-8 dark:border-slate-800 dark:bg-[#080F1C] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-blue-900/60 bg-[#0B1220] px-5 py-8 lg:flex">
         <Link
           href="/user/queue"
           prefetch
-          className="px-3 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          className="px-3 text-xl font-bold tracking-tight text-white"
         >
           Buzaid
         </Link>
-        <p className="mt-1 px-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <p className="mt-1 px-3 text-xs font-medium text-blue-100/70">
           Business dashboard
         </p>
 
@@ -62,7 +62,7 @@ export default function UserNavigation() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-12 rounded-xl bg-blue-600 shadow-md shadow-blue-600/20 transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-x-0 top-0 h-12 rounded-xl bg-blue-600 shadow-lg shadow-blue-500/30 transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
             style={{ transform: `translateY(${activeIndex * 48}px)` }}
           />
           {navigationItems.map((item, index) => {
@@ -79,7 +79,7 @@ export default function UserNavigation() {
                 className={`relative z-10 flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-[30ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   isActive
                     ? "text-white"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-blue-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-200"
+                    : "text-blue-100/80 hover:bg-blue-900/60 hover:text-white"
                 }`}
               >
                 <Icon size={19} strokeWidth={isActive ? 2.1 : 1.8} />
@@ -102,13 +102,13 @@ export default function UserNavigation() {
             className="pointer-events-none absolute left-[6px] top-[6px] z-20 h-[60px] w-[calc((100%-12px)/5)] transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
             style={{ transform: `translateX(${activeIndex * 100}%)` }}
           >
-            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-blue-400/40 bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 text-white shadow-[0_5px_20px_rgba(37,99,235,0.32),inset_0_1px_2px_rgba(255,255,255,0.25)]">
-              <div className="absolute left-3 right-3 top-0 h-4 rounded-full bg-white/20 blur-md" />
+            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-white/90 bg-gradient-to-b from-white/95 via-[#EFF6FF]/90 to-[#DBEAFE]/75 text-blue-700 shadow-[0_5px_18px_rgba(37,99,235,0.13),inset_0_1px_2px_white] dark:border-white/15 dark:from-[#355071]/90 dark:via-[#1C3552]/90 dark:to-[#14243A]/95 dark:text-blue-200 dark:shadow-[0_5px_20px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.15)]">
+              <div className="absolute left-3 right-3 top-0 h-4 rounded-full bg-white/90 blur-md dark:bg-blue-200/20" />
               <ActiveIcon size={23} strokeWidth={2.1} />
               <span className="relative z-10 text-[10px] font-semibold tracking-wide">
                 {activeItem.name}
               </span>
-              <div className="absolute bottom-0 left-4 right-4 h-px bg-white/40" />
+              <div className="absolute bottom-0 left-4 right-4 h-px bg-blue-300/70 dark:bg-blue-300/30" />
             </div>
           </div>
 
