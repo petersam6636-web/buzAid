@@ -48,7 +48,7 @@ export default function CurrentQueueCard({
   loading,
   error,
 }: Props) {
-  const visibleCustomers = customers.slice(0, 8);
+  const visibleCustomers = customers.slice(0, 5);
 
   return (
     <DashboardCard
@@ -58,7 +58,7 @@ export default function CurrentQueueCard({
       action={
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
           <Users size={13} />
-          {visibleCustomers.length} / 8
+          Top {visibleCustomers.length}
         </span>
       }
     >

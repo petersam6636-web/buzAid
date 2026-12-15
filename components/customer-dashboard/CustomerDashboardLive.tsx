@@ -467,36 +467,6 @@ function getDashboardPreview(): DashboardData {
         joinedAt: minutesAgo(60),
         status: "waiting",
       },
-      {
-        id: "preview-queue-customer-6",
-        customerName: "Kojo Appiah",
-        photoUrl: "/avatars/male.svg",
-        phoneNumber: null,
-        queueCode: "Q-026",
-        serviceName: "Standard haircut",
-        joinedAt: minutesAgo(45),
-        status: "waiting",
-      },
-      {
-        id: "preview-queue-customer-7",
-        customerName: "Akosua Agyeman",
-        photoUrl: "/avatars/female.svg",
-        phoneNumber: null,
-        queueCode: "Q-027",
-        serviceName: "Hair wash",
-        joinedAt: minutesAgo(25),
-        status: "waiting",
-      },
-      {
-        id: "preview-queue-customer-8",
-        customerName: "Yaw Frimpong",
-        photoUrl: "/avatars/male.svg",
-        phoneNumber: null,
-        queueCode: "Q-028",
-        serviceName: "Standard haircut",
-        joinedAt: minutesAgo(8),
-        status: "waiting",
-      },
     ],
     activeQueues: 8,
     completedQueues: 18,
@@ -690,7 +660,7 @@ export default function CustomerDashboardLive() {
           new Date(left.created_at).getTime() -
           new Date(right.created_at).getTime(),
       )
-      .slice(0, 8)
+      .slice(0, 5)
       .map((person) => {
         const customer = customerById.get(person.user_id);
         const status: QueueCustomerPreview["status"] = person.called_at
