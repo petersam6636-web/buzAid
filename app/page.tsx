@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import SectionPlaceholder from "@/components/SectionPlaceholder";
 
 export default function IndexPage() {
-  redirect("/home");
+  return <SectionPlaceholder title="Home" />;
 }

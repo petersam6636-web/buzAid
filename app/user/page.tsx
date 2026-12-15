@@ -1,3 +1,5 @@
-export default function page(){
-    return <p>You are User</p>
+import { redirect } from "next/navigation";
+
+export default function UserPage() {
+  redirect("/user/queue");
 }

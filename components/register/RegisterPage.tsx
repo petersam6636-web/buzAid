@@ -24,12 +24,12 @@ export default function RegisterPage() {
 
   function redirectUser(role: Role) {
     const routes: Record<Role, string> = {
-      customer: "/home",
+      customer: "/",
       user: "/user",
       admin: "/admin",
     };
 
-    router.replace(routes[role] || "/customer");
+    router.replace(routes[role]);
   }
 
   async function handleGoogle() {
