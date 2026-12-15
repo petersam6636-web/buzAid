@@ -1,5 +1,5 @@
-import { CustomerDashboardLive } from "@/components/customer-dashboard";
+import { redirect } from "next/navigation";
 
-export default function QueuePage() {
-  return <CustomerDashboardLive />;
+export default function LegacyQueuePage() {
+  redirect("/queue");
 }

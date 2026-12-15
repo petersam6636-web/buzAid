@@ -8,7 +8,7 @@ import { Compass, Home, Inbox, ListChecks, UserRound } from "lucide-react";
 const navigationItems = [
   { name: "Home", href: "/", icon: Home },
   { name: "Explore", href: "/explore", icon: Compass },
-  { name: "Queue", href: "/ques", icon: ListChecks },
+  { name: "Queue", href: "/queue", icon: ListChecks },
   { name: "Inbox", href: "/indox", icon: Inbox },
   { name: "Profile", href: "/profile", icon: UserRound },
 ];
@@ -105,13 +105,13 @@ export default function BottomNavigation() {
             className="pointer-events-none absolute left-[6px] top-[6px] z-20 h-[60px] w-[calc((100%-12px)/5)] transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
             style={{ transform: `translateX(${activeIndex * 100}%)` }}
           >
-            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-blue-400/40 bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 text-white shadow-[0_5px_20px_rgba(37,99,235,0.32),inset_0_1px_2px_rgba(255,255,255,0.25)]">
-              <div className="absolute left-3 right-3 top-0 h-4 rounded-full bg-white/20 blur-md" />
+            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-white/90 bg-gradient-to-b from-white/95 via-[#EFF6FF]/90 to-[#DBEAFE]/75 text-blue-700 shadow-[0_5px_18px_rgba(37,99,235,0.13),inset_0_1px_2px_white] dark:border-white/15 dark:from-[#355071]/90 dark:via-[#1C3552]/90 dark:to-[#14243A]/95 dark:text-blue-200 dark:shadow-[0_5px_20px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.15)]">
+              <div className="absolute left-3 right-3 top-0 h-4 rounded-full bg-white/90 blur-md dark:bg-blue-200/20" />
               <ActiveIcon size={23} strokeWidth={2.1} />
               <span className="relative z-10 text-[10px] font-semibold tracking-wide">
                 {activeItem.name}
               </span>
-              <div className="absolute bottom-0 left-4 right-4 h-px bg-white/40" />
+              <div className="absolute bottom-0 left-4 right-4 h-px bg-blue-300/70 dark:bg-blue-300/30" />
             </div>
           </div>
         )}

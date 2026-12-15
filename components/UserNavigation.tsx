@@ -78,7 +78,7 @@ export default function UserNavigation() {
                 aria-current={isActive ? "page" : undefined}
                 className={`relative z-10 flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-[30ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   isActive
-                  ? "text-white"
+                    ? "text-white"
                     : "text-slate-600 hover:bg-slate-50 hover:text-blue-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-200"
                 }`}
               >
