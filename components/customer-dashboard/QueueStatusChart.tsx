@@ -69,7 +69,8 @@ export default function QueueStatusChart({ counts }: Props) {
       {
         name: "Queue status",
         type: "pie",
-        radius: ["63%", "84%"],
+        roseType: "area",
+        radius: [0, "78%"],
         center: ["50%", "50%"],
         avoidLabelOverlap: true,
         itemStyle: {
@@ -103,27 +104,29 @@ export default function QueueStatusChart({ counts }: Props) {
       title="Queue status"
       description="Distribution of your queues"
       icon={<PieChart size={19} />}
+      action={
+        <span className="rounded-full bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+          {total} total
+        </span>
+      }
     >
-      <div className="relative">
-        <ReactECharts
-          option={option}
-          notMerge
-          lazyUpdate
-          style={{
-            height: 205,
-            width: "100%",
-          }}
-        />
-
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {total}
-          </span>
-          <span className="mt-0.5 text-[10px] font-medium text-slate-400">
-            Total queues
-          </span>
+      {total === 0 ? (
+        <div className="flex h-[230px] items-center justify-center text-center text-xs text-slate-400">
+          No queue status data available yet.
         </div>
-      </div>
+      ) : (
+        <div className="h-[210px] min-w-0 sm:h-[230px]">
+          <ReactECharts
+            option={option}
+            notMerge
+            lazyUpdate
+            style={{
+              height: "100%",
+              width: "100%",
+            }}
+          />
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
         {items.map((item) => (

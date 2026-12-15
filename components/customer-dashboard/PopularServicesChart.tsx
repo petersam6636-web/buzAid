@@ -118,15 +118,17 @@ export default function PopularServicesChart({ data }: Props) {
           No service activity available yet.
         </div>
       ) : (
-        <ReactECharts
-          option={option}
-          notMerge
-          lazyUpdate
-          style={{
-            height: 250,
-            width: "100%",
-          }}
-        />
+        <div className="h-[210px] min-w-0 sm:h-[250px]">
+          <ReactECharts
+            option={option}
+            notMerge
+            lazyUpdate
+            style={{
+              height: "100%",
+              width: "100%",
+            }}
+          />
+        </div>
       )}
     </DashboardCard>
   );

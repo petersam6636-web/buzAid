@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,6 +11,7 @@ import {
   Settings,
   TrendingUp,
 } from "lucide-react";
+import { useUserWorkspace } from "@/components/UserWorkspaceProvider";
 
 const navigationItems = [
   { name: "Queue", href: "/user/queue", icon: ListChecks },
@@ -25,6 +27,7 @@ function isRouteOrChild(pathname: string, route: string) {
 
 export default function UserNavigation() {
   const pathname = usePathname();
+  const { project, inbox, loadInbox } = useUserWorkspace();
   const [pendingNavigation, setPendingNavigation] = useState<{
     pathname: string;
     href: string;
@@ -42,9 +45,13 @@ export default function UserNavigation() {
   const activeItem = navigationItems[activeIndex];
   const ActiveIcon = activeItem.icon;
 
+  useEffect(() => {
+    void loadInbox();
+  }, [loadInbox]);
+
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-blue-500 bg-blue-600 px-5 py-8 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto border-r border-blue-500 bg-blue-600 px-5 py-8 lg:flex">
         <Link
           href="/user/queue"
           prefetch
@@ -52,8 +59,13 @@ export default function UserNavigation() {
         >
           Buzaid
         </Link>
-        <p className="mt-1 px-3 text-xs font-medium text-blue-100">
-          Business dashboard
+        <p
+          className="mt-1 truncate px-3 text-xs font-medium text-blue-100"
+          title={project.error ?? project.data?.business_name ?? "Business dashboard"}
+        >
+          {project.status === "error"
+            ? "Business profile unavailable"
+            : project.data?.business_name ?? "Business dashboard"}
         </p>
 
         <nav
@@ -96,6 +108,62 @@ export default function UserNavigation() {
             );
           })}
         </nav>
+
+        <section className="mt-auto pt-8" aria-label="Unread inbox messages">
+          <div className="rounded-2xl border border-white/20 bg-blue-700/80 p-3 shadow-inner shadow-blue-950/10">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white">
+                <Inbox size={16} aria-hidden="true" />
+                <span className="truncate">Unread inbox</span>
+              </div>
+              {inbox.data.unreadCount > 0 && (
+                <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                  {inbox.data.unreadCount > 5 ? "5+" : inbox.data.unreadCount}
+                </span>
+              )}
+            </div>
+
+            {inbox.status === "loading" ? (
+              <p className="text-xs text-blue-100">Checking your inbox…</p>
+            ) : inbox.status === "error" ? (
+              <button
+                type="button"
+                onClick={() => void loadInbox()}
+                className="text-left text-xs text-blue-100 underline decoration-white/40 underline-offset-2"
+              >
+                Inbox unavailable. Try again.
+              </button>
+            ) : inbox.data.messages.length === 0 ? (
+              <p className="rounded-xl bg-blue-600/70 px-2.5 py-3 text-xs text-blue-100">
+                You’re all caught up. New messages will appear here.
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                {inbox.data.messages.slice(0, 5).map((message) => (
+                  <Link
+                    key={message.id}
+                    href={`/user/inbox?conversationId=${encodeURIComponent(message.conversationId)}`}
+                    className="block min-w-0 rounded-xl bg-blue-600/70 px-2.5 py-2 transition hover:bg-blue-500"
+                  >
+                    <span className="block truncate whitespace-nowrap text-xs font-semibold text-white">
+                      {message.senderName}
+                    </span>
+                    <span className="mt-0.5 block truncate whitespace-nowrap text-[11px] text-blue-100">
+                      {message.preview}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <Link
+              href="/user/inbox"
+              className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-white underline decoration-white/40 underline-offset-2"
+            >
+              Open inbox
+            </Link>
+          </div>
+        </section>
       </aside>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:hidden">

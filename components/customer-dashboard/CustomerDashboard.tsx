@@ -37,8 +37,8 @@ export default function CustomerDashboard({
   const firstName = profile.name.trim().split(/\s+/)[0] || "Customer";
 
   return (
-    <main className="min-h-screen bg-[#F7F9FD] px-4 pb-12 pt-6 dark:bg-[#080E19] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1500px]">
+    <main className="min-h-screen px-2.5 pb-28 pt-4 sm:px-4 sm:pt-6 lg:px-6 lg:pb-12">
+      <div className="mx-auto w-full max-w-[1600px]">
 
         {/* DASHBOARD INTRODUCTION */}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -92,10 +92,10 @@ export default function CustomerDashboard({
         </div>
 
         {/* BENTO GRID */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-12">
 
           {/* 01. CURRENT QUEUE */}
-          <div className="min-w-0 md:col-span-2 xl:col-span-6">
+          <div className="min-w-0 md:col-span-2 xl:col-span-12">
             <CurrentQueueCard
               profile={profile}
               queue={currentQueue}
@@ -103,12 +103,12 @@ export default function CustomerDashboard({
           </div>
 
           {/* 02. ACTIVE QUEUES */}
-          <div className="min-w-0 xl:col-span-3">
+          <div className="min-w-0 xl:col-span-6">
             <ActiveQueuesCard count={activeQueues} />
           </div>
 
           {/* 03. COMPLETED QUEUES */}
-          <div className="min-w-0 xl:col-span-3">
+          <div className="min-w-0 xl:col-span-6">
             <CompletedQueuesCard count={completedQueues} />
           </div>
 

@@ -149,15 +149,17 @@ export default function QueueActivityChart({ data }: Props) {
           No queue activity available yet.
         </div>
       ) : (
-        <ReactECharts
-          option={option}
-          notMerge
-          lazyUpdate
-          style={{
-            height: 260,
-            width: "100%",
-          }}
-        />
+        <div className="h-[220px] min-w-0 sm:h-[260px]">
+          <ReactECharts
+            option={option}
+            notMerge
+            lazyUpdate
+            style={{
+              height: "100%",
+              width: "100%",
+            }}
+          />
+        </div>
       )}
     </DashboardCard>
   );

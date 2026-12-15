@@ -1,0 +1,433 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createClient } from "@/lib/supabase/client";
+import type {
+  BusinessProfile,
+  Role,
+  Service,
+  ServiceQueue,
+} from "@/types";
+
+type LoadStatus = "idle" | "loading" | "ready" | "error";
+
+type LoadState<T> = {
+  data: T;
+  status: LoadStatus;
+  error: string | null;
+};
+
+type UserProject = Pick<
+  BusinessProfile,
+  "id" | "user_id" | "business_name" | "category"
+>;
+type UserQueuePerson = Pick<
+  ServiceQueue,
+  | "id"
+  | "user_id"
+  | "name"
+  | "project_id"
+  | "service_id"
+  | "queue_code"
+  | "served"
+  | "served_at"
+  | "created_at"
+  | "cancelled"
+  | "cancelled_at"
+  | "called_at"
+>;
+type UserCustomer = Pick<
+  Role,
+  "id" | "user_id" | "role" | "user_name" | "photo" | "phone_number"
+>;
+
+export type UnreadInboxMessage = {
+  id: string;
+  conversationId: string;
+  senderName: string;
+  preview: string;
+  createdAt: string;
+};
+
+type InboxPreview = {
+  messages: UnreadInboxMessage[];
+  unreadCount: number;
+};
+
+type UserWorkspaceContextValue = {
+  project: LoadState<UserProject | null>;
+  services: LoadState<Service[]>;
+  people: LoadState<UserQueuePerson[]>;
+  customers: LoadState<UserCustomer[]>;
+  inbox: LoadState<InboxPreview>;
+  loadServices: () => Promise<void>;
+  loadPeople: () => Promise<void>;
+  loadCustomers: () => Promise<void>;
+  loadInbox: () => Promise<void>;
+};
+
+const UserWorkspaceContext =
+  createContext<UserWorkspaceContextValue | null>(null);
+
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+  return "Unable to load workspace data.";
+}
+
+function idleState<T>(data: T): LoadState<T> {
+  return { data, status: "idle", error: null };
+}
+
+export function UserWorkspaceProvider({
+  userId,
+  children,
+}: {
+  userId: string;
+  children: ReactNode;
+}) {
+  const [project, setProject] = useState<LoadState<UserProject | null>>(
+    idleState(null),
+  );
+  const [services, setServices] = useState<LoadState<Service[]>>(
+    idleState([]),
+  );
+  const [people, setPeople] = useState<LoadState<UserQueuePerson[]>>(
+    idleState([]),
+  );
+  const [customers, setCustomers] = useState<LoadState<UserCustomer[]>>(
+    idleState([]),
+  );
+  const [inbox, setInbox] = useState<LoadState<InboxPreview>>(
+    idleState({ messages: [], unreadCount: 0 }),
+  );
+
+  const clientRef = useRef<ReturnType<typeof createClient> | null>(null);
+  const projectRef = useRef<UserProject | null>(null);
+  const projectErrorRef = useRef<string | null>(null);
+  const projectLoadedRef = useRef(false);
+  const projectRequestRef = useRef<Promise<UserProject | null> | null>(null);
+  const servicesLoadedRef = useRef(false);
+  const servicesRequestRef = useRef<Promise<void> | null>(null);
+  const peopleLoadedRef = useRef(false);
+  const peopleErrorRef = useRef<string | null>(null);
+  const peopleRequestRef = useRef<Promise<void> | null>(null);
+  const peopleDataRef = useRef<UserQueuePerson[]>([]);
+  const customersLoadedRef = useRef(false);
+  const customersRequestRef = useRef<Promise<void> | null>(null);
+  const inboxLoadedRef = useRef(false);
+  const inboxRequestRef = useRef<Promise<void> | null>(null);
+
+  const getClient = useCallback(() => {
+    if (!clientRef.current) clientRef.current = createClient();
+    return clientRef.current;
+  }, []);
+
+  const loadProject = useCallback(async () => {
+    if (projectLoadedRef.current) return projectRef.current;
+    if (projectRequestRef.current) return projectRequestRef.current;
+
+    setProject((current) => ({ ...current, status: "loading", error: null }));
+    const request = (async () => {
+      try {
+        const { data, error } = await getClient()
+          .from("business_profiles")
+          .select("id, user_id, business_name, category")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error) throw error;
+
+        const result = (data as UserProject | null) ?? null;
+        projectRef.current = result;
+        projectErrorRef.current = null;
+        projectLoadedRef.current = true;
+        setProject({ data: result, status: "ready", error: null });
+        return result;
+      } catch (error) {
+        const message = getErrorMessage(error);
+        projectErrorRef.current = message;
+        setProject({ data: null, status: "error", error: message });
+        return null;
+      } finally {
+        projectRequestRef.current = null;
+      }
+    })();
+
+    projectRequestRef.current = request;
+    return request;
+  }, [getClient, userId]);
+
+  const loadServices = useCallback(async () => {
+    if (servicesLoadedRef.current) return;
+    if (servicesRequestRef.current) return servicesRequestRef.current;
+
+    setServices((current) => ({ ...current, status: "loading", error: null }));
+    const request = (async () => {
+      try {
+        const business = await loadProject();
+        if (projectErrorRef.current) throw new Error(projectErrorRef.current);
+        if (!business) {
+          servicesLoadedRef.current = true;
+          setServices({ data: [], status: "ready", error: null });
+          return;
+        }
+
+        const { data, error } = await getClient()
+          .from("services")
+          .select(
+            "id, project_id, service_name, category, description, price, created_at, updated_at",
+          )
+          .eq("project_id", business.id)
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+
+        servicesLoadedRef.current = true;
+        setServices({
+          data: (data ?? []) as Service[],
+          status: "ready",
+          error: null,
+        });
+      } catch (error) {
+        setServices({
+          data: [],
+          status: "error",
+          error: getErrorMessage(error),
+        });
+      } finally {
+        servicesRequestRef.current = null;
+      }
+    })();
+
+    servicesRequestRef.current = request;
+    return request;
+  }, [getClient, loadProject]);
+
+  const loadPeople = useCallback(async () => {
+    if (peopleLoadedRef.current) return;
+    if (peopleRequestRef.current) return peopleRequestRef.current;
+
+    setPeople((current) => ({ ...current, status: "loading", error: null }));
+    const request = (async () => {
+      try {
+        const business = await loadProject();
+        if (projectErrorRef.current) throw new Error(projectErrorRef.current);
+        if (!business) {
+          peopleDataRef.current = [];
+          peopleLoadedRef.current = true;
+          setPeople({ data: [], status: "ready", error: null });
+          return;
+        }
+
+        const { data, error } = await getClient()
+          .from("service_queues")
+          .select(
+            "id, user_id, name, project_id, service_id, queue_code, served, served_at, created_at, cancelled, cancelled_at, called_at",
+          )
+          .eq("project_id", business.id)
+          .order("created_at", { ascending: false })
+          .limit(100);
+        if (error) throw error;
+
+        const result = (data ?? []) as UserQueuePerson[];
+        peopleDataRef.current = result;
+        peopleErrorRef.current = null;
+        peopleLoadedRef.current = true;
+        setPeople({ data: result, status: "ready", error: null });
+      } catch (error) {
+        const message = getErrorMessage(error);
+        peopleErrorRef.current = message;
+        setPeople({ data: [], status: "error", error: message });
+      } finally {
+        peopleRequestRef.current = null;
+      }
+    })();
+
+    peopleRequestRef.current = request;
+    return request;
+  }, [getClient, loadProject]);
+
+  const loadCustomers = useCallback(async () => {
+    if (customersLoadedRef.current) return;
+    if (customersRequestRef.current) return customersRequestRef.current;
+
+    setCustomers((current) => ({ ...current, status: "loading", error: null }));
+    const request = (async () => {
+      try {
+        await loadPeople();
+        if (peopleErrorRef.current) throw new Error(peopleErrorRef.current);
+
+        const customerIds = [
+          ...new Set(peopleDataRef.current.map((person) => person.user_id)),
+        ];
+        if (customerIds.length === 0) {
+          customersLoadedRef.current = true;
+          setCustomers({ data: [], status: "ready", error: null });
+          return;
+        }
+
+        const { data, error } = await getClient()
+          .from("roles")
+          .select("id, user_id, role, user_name, photo, phone_number")
+          .in("user_id", customerIds)
+          .eq("role", "customer");
+        if (error) throw error;
+
+        customersLoadedRef.current = true;
+        setCustomers({
+          data: (data ?? []) as UserCustomer[],
+          status: "ready",
+          error: null,
+        });
+      } catch (error) {
+        setCustomers({
+          data: [],
+          status: "error",
+          error: getErrorMessage(error),
+        });
+      } finally {
+        customersRequestRef.current = null;
+      }
+    })();
+
+    customersRequestRef.current = request;
+    return request;
+  }, [getClient, loadPeople]);
+
+  const loadInbox = useCallback(async () => {
+    if (inboxLoadedRef.current) return;
+    if (inboxRequestRef.current) return inboxRequestRef.current;
+
+    setInbox((current) => ({ ...current, status: "loading", error: null }));
+    const request = (async () => {
+      try {
+        const client = getClient();
+        const { data: membershipRows, error: membershipError } = await client
+          .from("conversation_members")
+          .select("conversation_id")
+          .eq("user_id", userId)
+          .limit(100);
+        if (membershipError) throw membershipError;
+
+        const conversationIds = [
+          ...new Set((membershipRows ?? []).map((row) => row.conversation_id)),
+        ];
+        if (conversationIds.length === 0) {
+          inboxLoadedRef.current = true;
+          setInbox({
+            data: { messages: [], unreadCount: 0 },
+            status: "ready",
+            error: null,
+          });
+          return;
+        }
+
+        const { data: unreadRows, count, error: messagesError } = await client
+          .from("messages")
+          .select(
+            "id, conversation_id, sender_id, content, created_at",
+            { count: "exact" },
+          )
+          .in("conversation_id", conversationIds)
+          .neq("sender_id", userId)
+          .eq("is_read", false)
+          .order("created_at", { ascending: false })
+          .limit(5);
+        if (messagesError) throw messagesError;
+
+        const senderIds = [
+          ...new Set((unreadRows ?? []).map((message) => message.sender_id)),
+        ];
+        const { data: senderRows, error: senderError } =
+          senderIds.length > 0
+            ? await client
+                .from("roles")
+                .select("user_id, user_name")
+                .in("user_id", senderIds)
+            : { data: [], error: null };
+        if (senderError) throw senderError;
+
+        const senderNames = new Map(
+          (senderRows ?? []).map((sender) => [
+            sender.user_id,
+            sender.user_name,
+          ]),
+        );
+        const messages: UnreadInboxMessage[] = (unreadRows ?? []).map(
+          (message) => ({
+            id: message.id,
+            conversationId: message.conversation_id,
+            senderName: senderNames.get(message.sender_id) || "Customer",
+            preview: message.content?.trim() || "Sent an attachment",
+            createdAt: message.created_at,
+          }),
+        );
+
+        inboxLoadedRef.current = true;
+        setInbox({
+          data: { messages, unreadCount: count ?? messages.length },
+          status: "ready",
+          error: null,
+        });
+      } catch (error) {
+        setInbox((current) => ({
+          ...current,
+          status: "error",
+          error: getErrorMessage(error),
+        }));
+      } finally {
+        inboxRequestRef.current = null;
+      }
+    })();
+
+    inboxRequestRef.current = request;
+    return request;
+  }, [getClient, userId]);
+
+  useEffect(() => {
+    void loadProject();
+    void loadInbox();
+  }, [loadInbox, loadProject]);
+
+  return (
+    <UserWorkspaceContext.Provider
+      value={{
+        project,
+        services,
+        people,
+        customers,
+        inbox,
+        loadServices,
+        loadPeople,
+        loadCustomers,
+        loadInbox,
+      }}
+    >
+      {children}
+    </UserWorkspaceContext.Provider>
+  );
+}
+
+export function useUserWorkspace() {
+  const context = useContext(UserWorkspaceContext);
+  if (!context) {
+    throw new Error(
+      "useUserWorkspace must be used within a UserWorkspaceProvider.",
+    );
+  }
+  return context;
+}
