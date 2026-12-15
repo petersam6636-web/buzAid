@@ -580,10 +580,12 @@ export default function CustomerDashboardLive() {
 
   useEffect(() => {
     let active = true;
-    const liveRequested =
-      new URLSearchParams(window.location.search).get("live") === "1";
+    const searchParams = new URLSearchParams(window.location.search);
+    const liveRequested = searchParams.get("live") === "1";
     const previewRequested =
-      process.env.NODE_ENV === "development" && !liveRequested;
+      !liveRequested &&
+      (searchParams.get("preview") === "1" ||
+        process.env.NODE_ENV === "development");
 
     if (previewRequested) {
       const previewTimer = window.setTimeout(() => {
@@ -623,13 +625,7 @@ export default function CustomerDashboardLive() {
       if (authError) throw authError;
       if (!user) {
         if (active) {
-          if (previewRequested) {
-            setDashboard(getDashboardPreview());
-            setSignedIn(true);
-            setPreviewMode(true);
-          } else {
-            setSignedIn(false);
-          }
+          setSignedIn(false);
           setLoading(false);
         }
         return null;
@@ -640,16 +636,8 @@ export default function CustomerDashboardLive() {
         user.user_metadata as Record<string, unknown>;
       const result = await loadDashboardData(supabase, user.id, metadata);
       if (active) {
-        const hasData =
-          result.activeQueues > 0 ||
-          result.completedQueues > 0 ||
-          result.businesses.length > 0 ||
-          result.savedBusinesses.length > 0 ||
-          result.messages.length > 0;
-        const usePreview =
-          previewRequested && !hasData;
-        setDashboard(usePreview ? getDashboardPreview() : result);
-        setPreviewMode(usePreview);
+        setDashboard(result);
+        setPreviewMode(false);
         setError(null);
         setLoading(false);
       }

@@ -99,7 +99,7 @@ export default function QueueStatusChart({ counts }: Props) {
   return (
     <DashboardCard
       title="Queue status"
-      description="Distribution of your queues"
+      description="Nightingale view of your queues by status"
       icon={<PieChart size={19} />}
       action={
         <span className="rounded-full bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
