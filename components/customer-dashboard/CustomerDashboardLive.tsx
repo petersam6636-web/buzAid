@@ -410,7 +410,7 @@ function getDashboardPreview(): DashboardData {
       peopleAhead: 1,
       estimatedWait: "About 5 minutes",
     },
-    activeQueues: 3,
+    activeQueues: 7,
     completedQueues: 18,
     queueActivity: [
       { label: "Mon", queues: 2 },
@@ -585,6 +585,7 @@ export default function CustomerDashboardLive() {
     const previewRequested =
       !liveRequested &&
       (searchParams.get("preview") === "1" ||
+        pathname === "/user/queue" ||
         process.env.NODE_ENV === "development");
 
     if (previewRequested) {
@@ -695,7 +696,7 @@ export default function CustomerDashboardLive() {
       if (refreshTimeout) clearTimeout(refreshTimeout);
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [attempt]);
+  }, [attempt, pathname]);
 
   if (loading) {
     return (
@@ -763,7 +764,7 @@ export default function CustomerDashboardLive() {
   return (
     <>
       <div
-        className="flex items-center justify-center gap-2 px-4 pt-4 text-xs text-slate-500 dark:text-slate-400"
+        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pt-4 text-xs text-slate-500 dark:text-slate-400"
         role="status"
       >
         <span
@@ -775,13 +776,21 @@ export default function CustomerDashboardLive() {
                 : "bg-amber-500"
           }`}
         />
-        {previewMode
-          ? "Sample preview data - not saved to Supabase"
-          : error ??
-          realtimeError ??
-          (live
-            ? "Live queue updates connected"
-            : "Connecting to live queue updates…")}
+        <span>
+          {previewMode
+            ? "Sample preview data - not saved to Supabase"
+            : error ??
+              realtimeError ??
+              (live
+                ? "Live queue updates connected"
+                : "Connecting to live queue updates…")}
+        </span>
+        <Link
+          href={`${pathname}?${previewMode ? "live=1" : "preview=1"}`}
+          className="font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-400"
+        >
+          {previewMode ? "Switch to live data" : "View sample data"}
+        </Link>
       </div>
       <CustomerDashboard {...dashboard} inboxHref={inboxHref} />
     </>
