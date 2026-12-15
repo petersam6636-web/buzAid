@@ -580,9 +580,10 @@ export default function CustomerDashboardLive() {
 
   useEffect(() => {
     let active = true;
+    const liveRequested =
+      new URLSearchParams(window.location.search).get("live") === "1";
     const previewRequested =
-      process.env.NODE_ENV === "development" &&
-      new URLSearchParams(window.location.search).get("preview") === "1";
+      process.env.NODE_ENV === "development" && !liveRequested;
 
     if (previewRequested) {
       const previewTimer = window.setTimeout(() => {
@@ -622,7 +623,7 @@ export default function CustomerDashboardLive() {
       if (authError) throw authError;
       if (!user) {
         if (active) {
-          if (process.env.NODE_ENV === "development") {
+          if (previewRequested) {
             setDashboard(getDashboardPreview());
             setSignedIn(true);
             setPreviewMode(true);
@@ -646,7 +647,7 @@ export default function CustomerDashboardLive() {
           result.savedBusinesses.length > 0 ||
           result.messages.length > 0;
         const usePreview =
-          process.env.NODE_ENV === "development" && !hasData;
+          previewRequested && !hasData;
         setDashboard(usePreview ? getDashboardPreview() : result);
         setPreviewMode(usePreview);
         setError(null);
