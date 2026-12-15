@@ -1,5 +1,28 @@
 
-// src/types/database.ts
+/* =========================================================
+   BUZAID — SUPABASE DATABASE TYPES
+   Generated from the supplied PostgreSQL schema.
+
+   Actual Supabase tables:
+   business_debts
+   business_ledger
+   business_profiles
+   conversation_members
+   conversations
+   debt_payments
+   keep_live
+   messages
+   reports
+   roles
+   saved_businesses
+   service_queues
+   service_sub
+   services
+========================================================= */
+
+/* =========================
+   JSON TYPE
+========================= */
 
 export type Json =
   | string
@@ -9,565 +32,563 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-// ======================================================
-// DATABASE TYPES
-// ======================================================
+/* =========================
+   COMMON DATABASE TYPES
+========================= */
+
+type Relationship<
+  ForeignKeyName extends string,
+  Columns extends string[],
+  ReferencedRelation extends string,
+  ReferencedColumns extends string[],
+  IsOneToOne extends boolean = false
+> = {
+  foreignKeyName: ForeignKeyName;
+  columns: Columns;
+  isOneToOne: IsOneToOne;
+  referencedRelation: ReferencedRelation;
+  referencedColumns: ReferencedColumns;
+};
+
+type Table<
+  Row,
+  RequiredInsertKeys extends keyof Row,
+  Relationships extends unknown[] = []
+> = {
+  Row: Row;
+  Insert: Pick<Row, RequiredInsertKeys> &
+    Partial<Omit<Row, RequiredInsertKeys>>;
+  Update: Partial<Row>;
+  Relationships: Relationships;
+};
+
+/* =========================
+   CHECK-CONSTRAINT VALUES
+========================= */
+
+export type UserRole = "customer" | "user" | "admin";
+
+export type DebtStatus =
+  | "pending"
+  | "partially_paid"
+  | "paid";
+
+export type LedgerType =
+  | "sale"
+  | "expense"
+  | "income"
+  | "debt";
+
+export type ReportStatus =
+  | "pending"
+  | "reviewing"
+  | "resolved"
+  | "rejected";
+
+/* =========================
+   BUSINESS DEBTS
+   Supabase table: business_debts
+========================= */
+
+export interface BusinessDebtsRow {
+  id: string;
+  project_id: string;
+  full_name: string;
+  phone_number: string | null;
+  amount: number;
+  amount_paid: number;
+  balance: number | null;
+  description: string | null;
+  due_date: string | null;
+  status: DebtStatus;
+  created_at: string;
+  updated_at: string;
+  service_mode: string;
+}
+
+/* =========================
+   BUSINESS LEDGER
+   Supabase table: business_ledger
+========================= */
+
+export interface BusinessLedgerRow {
+  id: string;
+  project_id: string;
+  user_id: string;
+  type: LedgerType;
+  amount: number;
+  description: string | null;
+  service_mode: string;
+  created_at: string;
+}
+
+/* =========================
+   BUSINESS PROFILES
+   Supabase table: business_profiles
+========================= */
+
+export interface BusinessProfilesRow {
+  id: string;
+  user_id: string;
+  business_name: string;
+  category: string;
+  description: string | null;
+  working_hours: Json | null;
+  latitude: number | null;
+  longitude: number | null;
+  country: string | null;
+  city: string | null;
+  town: string | null;
+  village: string | null;
+  suburb: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/* =========================
+   CONVERSATION MEMBERS
+   Supabase table: conversation_members
+========================= */
+
+export interface ConversationMembersRow {
+  id: string;
+  conversation_id: string;
+  user_id: string;
+  project_id: string;
+  created_at: string;
+}
+
+/* =========================
+   CONVERSATIONS
+   Supabase table: conversations
+========================= */
+
+export interface ConversationsRow {
+  id: string;
+  created_at: string;
+}
+
+/* =========================
+   DEBT PAYMENTS
+   Supabase table: debt_payments
+========================= */
+
+export interface DebtPaymentsRow {
+  id: string;
+  debt_id: string;
+  amount: number;
+  payment_method: string | null;
+  note: string | null;
+  created_at: string;
+}
+
+/* =========================
+   KEEP LIVE
+   Supabase table: keep_live
+========================= */
+
+export interface KeepLiveRow {
+  id: string;
+  updated_at: string;
+}
+
+/* =========================
+   MESSAGES
+   Supabase table: messages
+========================= */
+
+export interface MessagesRow {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string | null;
+  is_read: boolean;
+  attachments: Json | null;
+  created_at: string;
+}
+
+/* =========================
+   REPORTS
+   Supabase table: reports
+========================= */
+
+export interface ReportsRow {
+  id: string;
+  user_id: string;
+  project_id: string;
+  service_id: string | null;
+  reason: string;
+  description: string | null;
+  status: ReportStatus;
+  created_at: string;
+}
+
+/* =========================
+   ROLES
+   Supabase table: roles
+========================= */
+
+export interface RolesRow {
+  id: string;
+  user_id: string;
+  role: UserRole;
+  user_name: string | null;
+  photo: string | null;
+  phone_number: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/* =========================
+   SAVED BUSINESSES
+   Supabase table: saved_businesses
+========================= */
+
+export interface SavedBusinessesRow {
+  id: string;
+  user_id: string;
+  project_id: string;
+  created_at: string;
+}
+
+/* =========================
+   SERVICE QUEUES
+   Supabase table: service_queues
+========================= */
+
+export interface ServiceQueuesRow {
+  id: string;
+  user_id: string;
+  name: string;
+  project_id: string;
+  service_id: string;
+  queue_code: string;
+  pin_hash: string;
+  served: boolean;
+  served_at: string | null;
+  created_at: string;
+  cancelled: boolean;
+  cancelled_at: string | null;
+  called_at: string | null;
+}
+
+/* =========================
+   SERVICE SUB
+   Supabase table: service_sub
+========================= */
+
+export interface ServiceSubRow {
+  id: string;
+  service_id: string;
+  name: string;
+  description: string | null;
+  price: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/* =========================
+   SERVICES
+   Supabase table: services
+========================= */
+
+export interface ServicesRow {
+  id: string;
+  project_id: string;
+  service_name: string;
+  category: string;
+  description: string | null;
+  price: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/* =========================================================
+   DATABASE
+========================================================= */
 
 export type Database = {
   public: {
     Tables: {
 
-      // --------------------------------------------------
-      // TABLE: business_profiles
-      // --------------------------------------------------
-      business_profiles: {
-        Row: {
-          id: string;
-          user_id: string;
-          business_name: string;
-          category: string;
-          description: string | null;
-          working_hours: Json | null;
-          latitude: number | null;
-          longitude: number | null;
-          country: string | null;
-          city: string | null;
-          town: string | null;
-          village: string | null;
-          suburb: string | null;
-          created_at: string | null;
-          updated_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          business_name: string;
-          category: string;
-          description?: string | null;
-          working_hours?: Json | null;
-          latitude?: number | null;
-          longitude?: number | null;
-          country?: string | null;
-          city?: string | null;
-          town?: string | null;
-          village?: string | null;
-          suburb?: string | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          business_name?: string;
-          category?: string;
-          description?: string | null;
-          working_hours?: Json | null;
-          latitude?: number | null;
-          longitude?: number | null;
-          country?: string | null;
-          city?: string | null;
-          town?: string | null;
-          village?: string | null;
-          suburb?: string | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Relationships: [];
-      };
+      /* BUSINESS DEBTS */
+      business_debts: Table<
+        BusinessDebtsRow,
+        "project_id" | "full_name" | "amount",
+        [
+          Relationship<
+            "business_debts_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: business_debts
-      // --------------------------------------------------
-      business_debts: {
-        Row: {
-          id: string;
-          project_id: string;
-          full_name: string;
-          phone_number: string | null;
-          amount: number;
-          amount_paid: number;
-          balance: number | null;
-          description: string | null;
-          due_date: string | null;
-          status: "pending" | "partially_paid" | "paid";
-          created_at: string;
-          updated_at: string;
-          service_mode: string;
-        };
-        Insert: {
-          id?: string;
-          project_id: string;
-          full_name: string;
-          phone_number?: string | null;
-          amount: number;
-          amount_paid?: number;
-          balance?: number | null;
-          description?: string | null;
-          due_date?: string | null;
-          status?: "pending" | "partially_paid" | "paid";
-          created_at?: string;
-          updated_at?: string;
-          service_mode?: string;
-        };
-        Update: {
-          id?: string;
-          project_id?: string;
-          full_name?: string;
-          phone_number?: string | null;
-          amount?: number;
-          amount_paid?: number;
-          balance?: number | null;
-          description?: string | null;
-          due_date?: string | null;
-          status?: "pending" | "partially_paid" | "paid";
-          created_at?: string;
-          updated_at?: string;
-          service_mode?: string;
-        };
-        Relationships: [];
-      };
+      /* BUSINESS LEDGER */
+      business_ledger: Table<
+        BusinessLedgerRow,
+        "project_id" | "user_id" | "type" | "amount",
+        [
+          Relationship<
+            "business_ledger_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >,
+          Relationship<
+            "business_ledger_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: business_ledger
-      // --------------------------------------------------
-      business_ledger: {
-        Row: {
-          id: string;
-          project_id: string;
-          user_id: string;
-          type: "sale" | "expense" | "income" | "debt";
-          amount: number;
-          description: string | null;
-          service_mode: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          project_id: string;
-          user_id: string;
-          type: "sale" | "expense" | "income" | "debt";
-          amount: number;
-          description?: string | null;
-          service_mode?: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          project_id?: string;
-          user_id?: string;
-          type?: "sale" | "expense" | "income" | "debt";
-          amount?: number;
-          description?: string | null;
-          service_mode?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* BUSINESS PROFILES */
+      business_profiles: Table<
+        BusinessProfilesRow,
+        "user_id" | "business_name" | "category",
+        [
+          Relationship<
+            "business_profiles_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"],
+            true
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: conversations
-      // --------------------------------------------------
-      conversations: {
-        Row: {
-          id: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* CONVERSATION MEMBERS */
+      conversation_members: Table<
+        ConversationMembersRow,
+        "conversation_id" | "user_id" | "project_id",
+        [
+          Relationship<
+            "conversation_members_conversation_id_fkey",
+            ["conversation_id"],
+            "conversations",
+            ["id"]
+          >,
+          Relationship<
+            "conversation_members_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >,
+          Relationship<
+            "conversation_members_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: conversation_members
-      // --------------------------------------------------
-      conversation_members: {
-        Row: {
-          id: string;
-          conversation_id: string;
-          user_id: string;
-          project_id: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          conversation_id: string;
-          user_id: string;
-          project_id: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          conversation_id?: string;
-          user_id?: string;
-          project_id?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* CONVERSATIONS */
+      conversations: Table<
+        ConversationsRow,
+        never
+      >;
 
-      // --------------------------------------------------
-      // TABLE: debt_payments
-      // --------------------------------------------------
-      debt_payments: {
-        Row: {
-          id: string;
-          debt_id: string;
-          amount: number;
-          payment_method: string | null;
-          note: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          debt_id: string;
-          amount: number;
-          payment_method?: string | null;
-          note?: string | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          debt_id?: string;
-          amount?: number;
-          payment_method?: string | null;
-          note?: string | null;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* DEBT PAYMENTS */
+      debt_payments: Table<
+        DebtPaymentsRow,
+        "debt_id" | "amount",
+        [
+          Relationship<
+            "debt_payments_debt_id_fkey",
+            ["debt_id"],
+            "business_debts",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: keep_live
-      // --------------------------------------------------
-      keep_live: {
-        Row: {
-          id: string;
-          updated_at: string;
-        };
-        Insert: {
-          id: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+      /* KEEP LIVE */
+      keep_live: Table<
+        KeepLiveRow,
+        "id"
+      >;
 
-      // --------------------------------------------------
-      // TABLE: messages
-      // --------------------------------------------------
-      messages: {
-        Row: {
-          id: string;
-          conversation_id: string;
-          sender_id: string;
-          content: string | null;
-          is_read: boolean;
-          attachments: Json | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          conversation_id: string;
-          sender_id: string;
-          content?: string | null;
-          is_read?: boolean;
-          attachments?: Json | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          conversation_id?: string;
-          sender_id?: string;
-          content?: string | null;
-          is_read?: boolean;
-          attachments?: Json | null;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* MESSAGES */
+      messages: Table<
+        MessagesRow,
+        "conversation_id" | "sender_id",
+        [
+          Relationship<
+            "messages_conversation_id_fkey",
+            ["conversation_id"],
+            "conversations",
+            ["id"]
+          >,
+          Relationship<
+            "messages_sender_id_fkey",
+            ["sender_id"],
+            "users",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: reports
-      // --------------------------------------------------
-      reports: {
-        Row: {
-          id: string;
-          user_id: string;
-          project_id: string;
-          service_id: string | null;
-          reason: string;
-          description: string | null;
-          status: "pending" | "reviewing" | "resolved" | "rejected";
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          project_id: string;
-          service_id?: string | null;
-          reason: string;
-          description?: string | null;
-          status?: "pending" | "reviewing" | "resolved" | "rejected";
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          project_id?: string;
-          service_id?: string | null;
-          reason?: string;
-          description?: string | null;
-          status?: "pending" | "reviewing" | "resolved" | "rejected";
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* REPORTS */
+      reports: Table<
+        ReportsRow,
+        "user_id" | "project_id" | "reason",
+        [
+          Relationship<
+            "reports_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >,
+          Relationship<
+            "reports_service_id_fkey",
+            ["service_id"],
+            "services",
+            ["id"]
+          >,
+          Relationship<
+            "reports_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: roles
-      // --------------------------------------------------
-      roles: {
-        Row: {
-          id: string;
-          user_id: string;
-          role: "customer" | "user" | "admin";
-          user_name: string | null;
-          photo: string | null;
-          phone_number: string | null;
-          created_at: string | null;
-          updated_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          role?: "customer" | "user" | "admin";
-          user_name?: string | null;
-          photo?: string | null;
-          phone_number?: string | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          role?: "customer" | "user" | "admin";
-          user_name?: string | null;
-          photo?: string | null;
-          phone_number?: string | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Relationships: [];
-      };
+      /* ROLES */
+      roles: Table<
+        RolesRow,
+        "user_id",
+        [
+          Relationship<
+            "roles_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"],
+            true
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: saved_businesses
-      // --------------------------------------------------
-      saved_businesses: {
-        Row: {
-          id: string;
-          user_id: string;
-          project_id: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          project_id: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          project_id?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+      /* SAVED BUSINESSES */
+      saved_businesses: Table<
+        SavedBusinessesRow,
+        "user_id" | "project_id",
+        [
+          Relationship<
+            "saved_businesses_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >,
+          Relationship<
+            "saved_businesses_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: service_queues
-      // --------------------------------------------------
-      service_queues: {
-        Row: {
-          id: string;
-          user_id: string;
-          project_id: string;
-          service_id: string;
-          queue_code: string;
-          pin_hash: string;
-          served: boolean;
-          served_at: string | null;
-          created_at: string;
-          cancelled: boolean;
-          cancelled_at: string | null;
-          called_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          project_id: string;
-          service_id: string;
-          queue_code: string;
-          pin_hash: string;
-          served?: boolean;
-          served_at?: string | null;
-          created_at?: string;
-          cancelled?: boolean;
-          cancelled_at?: string | null;
-          called_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          project_id?: string;
-          service_id?: string;
-          queue_code?: string;
-          pin_hash?: string;
-          served?: boolean;
-          served_at?: string | null;
-          created_at?: string;
-          cancelled?: boolean;
-          cancelled_at?: string | null;
-          called_at?: string | null;
-        };
-        Relationships: [];
-      };
+      /* SERVICE QUEUES */
+      service_queues: Table<
+        ServiceQueuesRow,
+        | "user_id"
+        | "name"
+        | "project_id"
+        | "service_id"
+        | "queue_code"
+        | "pin_hash",
+        [
+          Relationship<
+            "service_queues_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >,
+          Relationship<
+            "service_queues_service_id_fkey",
+            ["service_id"],
+            "services",
+            ["id"]
+          >,
+          Relationship<
+            "service_queues_user_id_fkey",
+            ["user_id"],
+            "users",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: service_sub
-      // --------------------------------------------------
-      service_sub: {
-        Row: {
-          id: string;
-          service_id: string;
-          name: string;
-          description: string | null;
-          price: number | null;
-          created_at: string | null;
-          updated_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          service_id: string;
-          name: string;
-          description?: string | null;
-          price?: number | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          service_id?: string;
-          name?: string;
-          description?: string | null;
-          price?: number | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Relationships: [];
-      };
+      /* SERVICE SUB */
+      service_sub: Table<
+        ServiceSubRow,
+        "service_id" | "name",
+        [
+          Relationship<
+            "service_sub_service_id_fkey",
+            ["service_id"],
+            "services",
+            ["id"]
+          >
+        ]
+      >;
 
-      // --------------------------------------------------
-      // TABLE: services
-      // --------------------------------------------------
-      services: {
-        Row: {
-          id: string;
-          project_id: string;
-          service_name: string;
-          category: string;
-          description: string | null;
-          price: number | null;
-          created_at: string | null;
-          updated_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          project_id: string;
-          service_name: string;
-          category: string;
-          description?: string | null;
-          price?: number | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          project_id?: string;
-          service_name?: string;
-          category?: string;
-          description?: string | null;
-          price?: number | null;
-          created_at?: string | null;
-          updated_at?: string | null;
-        };
-        Relationships: [];
-      };
+      /* SERVICES */
+      services: Table<
+        ServicesRow,
+        "project_id" | "service_name" | "category",
+        [
+          Relationship<
+            "services_project_id_fkey",
+            ["project_id"],
+            "business_profiles",
+            ["id"]
+          >
+        ]
+      >;
     };
 
     Views: Record<string, never>;
-
-    Functions: {
-      is_buzaid_admin: {
-        Args: Record<string, never>;
-        Returns: boolean;
-      };
-    };
-
+    Functions: Record<string, never>;
     Enums: Record<string, never>;
-
     CompositeTypes: Record<string, never>;
   };
 };
 
-// ======================================================
-// REUSABLE TABLE TYPES
-// Use these when writing Supabase queries.
-// ======================================================
+/* =========================================================
+   EASY TYPE SHORTCUTS
+========================================================= */
 
-export type TableName = keyof Database["public"]["Tables"];
+export type Tables<
+  Name extends keyof Database["public"]["Tables"]
+> = Database["public"]["Tables"][Name]["Row"];
 
-export type Tables<T extends TableName> =
-  Database["public"]["Tables"][T]["Row"];
+export type TablesInsert<
+  Name extends keyof Database["public"]["Tables"]
+> = Database["public"]["Tables"][Name]["Insert"];
 
-export type TablesInsert<T extends TableName> =
-  Database["public"]["Tables"][T]["Insert"];
+export type TablesUpdate<
+  Name extends keyof Database["public"]["Tables"]
+> = Database["public"]["Tables"][Name]["Update"];
 
-export type TablesUpdate<T extends TableName> =
-  Database["public"]["Tables"][T]["Update"];
-
-// ======================================================
-// COMMON BUZAID TYPES
-// ======================================================
-
-export type UserRole = Tables<"roles">["role"];
-
-export type QueueRecord = Tables<"service_queues">;
-
-export type BusinessProfile = Tables<"business_profiles">;
-
-export type BusinessService = Tables<"services">;
+/* COMMON SHORTCUTS */
 
 export type BusinessDebt = Tables<"business_debts">;
-
 export type BusinessLedger = Tables<"business_ledger">;
-
+export type BusinessProfile = Tables<"business_profiles">;
+export type Conversation = Tables<"conversations">;
+export type ConversationMember = Tables<"conversation_members">;
 export type DebtPayment = Tables<"debt_payments">;
-
-export type ChatMessage = Tables<"messages">;
-
-export type ReportStatus = Tables<"reports">["status"];
-
-export type DebtStatus = Tables<"business_debts">["status"];
-
-export type LedgerType = Tables<"business_ledger">["type"];
+export type Message = Tables<"messages">;
+export type Report = Tables<"reports">;
+export type Role = Tables<"roles">;
+export type SavedBusiness = Tables<"saved_businesses">;
+export type ServiceQueue = Tables<"service_queues">;
+export type Service = Tables<"services">;
+export type ServiceSub = Tables<"service_sub">;
+export type KeepLive = Tables<"keep_live">;
