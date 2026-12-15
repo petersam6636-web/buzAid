@@ -69,9 +69,10 @@ type UserWorkspaceContextValue = {
   customers: LoadState<UserCustomer[]>;
   inbox: LoadState<InboxPreview>;
   loadServices: () => Promise<void>;
-  loadPeople: () => Promise<void>;
-  loadCustomers: () => Promise<void>;
+  loadPeople: (force?: boolean) => Promise<void>;
+  loadCustomers: (force?: boolean) => Promise<void>;
   loadInbox: () => Promise<void>;
+  loadProject: () => Promise<UserProject | null>;
 };
 
 const UserWorkspaceContext =
@@ -217,7 +218,11 @@ export function UserWorkspaceProvider({
     return request;
   }, [getClient, loadProject]);
 
-  const loadPeople = useCallback(async () => {
+  const loadPeople = useCallback(async (force = false) => {
+    if (force) {
+      peopleLoadedRef.current = false;
+      peopleErrorRef.current = null;
+    }
     if (peopleLoadedRef.current) return;
     if (peopleRequestRef.current) return peopleRequestRef.current;
 
@@ -239,8 +244,10 @@ export function UserWorkspaceProvider({
             "id, user_id, name, project_id, service_id, queue_code, served, served_at, created_at, cancelled, cancelled_at, called_at",
           )
           .eq("project_id", business.id)
-          .order("created_at", { ascending: false })
-          .limit(100);
+          .eq("served", false)
+          .eq("cancelled", false)
+          .order("created_at", { ascending: true })
+          .limit(8);
         if (error) throw error;
 
         const result = (data ?? []) as UserQueuePerson[];
@@ -261,7 +268,8 @@ export function UserWorkspaceProvider({
     return request;
   }, [getClient, loadProject]);
 
-  const loadCustomers = useCallback(async () => {
+  const loadCustomers = useCallback(async (force = false) => {
+    if (force) customersLoadedRef.current = false;
     if (customersLoadedRef.current) return;
     if (customersRequestRef.current) return customersRequestRef.current;
 
@@ -415,6 +423,7 @@ export function UserWorkspaceProvider({
         loadPeople,
         loadCustomers,
         loadInbox,
+        loadProject,
       }}
     >
       {children}

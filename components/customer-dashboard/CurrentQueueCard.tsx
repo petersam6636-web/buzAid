@@ -1,219 +1,172 @@
-
 import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowRight,
-  CalendarDays,
-  CheckCircle2,
   Clock3,
-  MapPin,
+  Phone,
   Ticket,
   UserRound,
+  Users,
 } from "lucide-react";
 
 import DashboardCard from "./DashboardCard";
-import type {
-  CustomerProfile,
-  QueueCardData,
-} from "./types";
+import type { QueueCustomerPreview } from "./types";
 
 type Props = {
-  profile: CustomerProfile;
-  queue: QueueCardData | null;
+  customers: QueueCustomerPreview[];
+  loading: boolean;
+  error: string | null;
 };
 
-function getStatus(status: QueueCardData["status"]) {
-  const statuses = {
-    waiting: {
-      label: "Waiting in queue",
-      color: "bg-amber-400/15 text-amber-700 dark:text-amber-300",
-    },
-    called: {
-      label: "Your turn is near",
-      color: "bg-blue-400/15 text-blue-700 dark:text-blue-300",
-    },
-    served: {
-      label: "Successfully served",
-      color: "bg-emerald-400/15 text-emerald-700 dark:text-emerald-300",
-    },
-    cancelled: {
-      label: "Queue cancelled",
-      color: "bg-rose-400/15 text-rose-700 dark:text-rose-300",
-    },
-  };
+const rankStyles = [
+  "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
+  "bg-slate-200 text-slate-700 dark:bg-slate-600/40 dark:text-slate-200",
+  "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300",
+];
 
-  return statuses[status];
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
+
+function formatJoinedAt(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Join time unavailable";
+  return date.toLocaleString("en-GH", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 export default function CurrentQueueCard({
-  profile,
-  queue,
+  customers,
+  loading,
+  error,
 }: Props) {
-  const customerName = profile.name || "Customer";
+  const visibleCustomers = customers.slice(0, 8);
 
   return (
     <DashboardCard
       title="Current queue"
-      description="Your latest queue and service information"
+      description="Earliest joiners first, so you can serve customers in order"
       icon={<Ticket size={19} />}
       action={
-        <Link
-          href="/my-queues"
-          className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
-        >
-          View all
-          <ArrowRight size={14} />
-        </Link>
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+          <Users size={13} />
+          {visibleCustomers.length} / 8
+        </span>
       }
     >
-      {!queue ? (
-        <div className="flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 text-center dark:border-slate-700 dark:bg-slate-800/30">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-            <Ticket size={25} />
-          </div>
-
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            No active queue
-          </h3>
-
-          <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Explore available businesses and join a queue when you need a service.
+      {loading ? (
+        <div className="space-y-2" role="status" aria-label="Loading queue">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5 dark:border-slate-800"
+            >
+              <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100 dark:bg-slate-800" />
+              <span className="h-10 flex-1 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-4 text-xs text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
+          Could not load the queue: {error}
+        </p>
+      ) : visibleCustomers.length === 0 ? (
+        <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-4 text-center dark:border-slate-700">
+          <Users size={22} className="text-slate-400" />
+          <p className="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
+            No customers waiting
           </p>
-
-          <Link
-            href="/businesses"
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700"
-          >
-            Explore businesses
-            <ArrowRight size={15} />
-          </Link>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            New queue entries will appear here in join order.
+          </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#10254A] via-[#173B70] to-[#2456A4] p-5 text-white shadow-lg shadow-blue-950/10">
-          {/* CUSTOMER PROFILE */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-white/15">
-                {profile.photo ? (
-                  <Image
-                    src={profile.photo}
-                    alt={customerName}
-                    width={48}
-                    height={48}
-                    unoptimized
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <UserRound size={24} className="text-white" />
-                )}
-              </div>
+        <ol className="space-y-2" aria-label="Customers in the current queue">
+          {visibleCustomers.map((customer, index) => {
+            const phoneHref = customer.phoneNumber?.replace(/[^\d+]/g, "");
+            const statusClass =
+              customer.status === "called"
+                ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
+                : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
 
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-blue-100/75">
-                  Queue belonging to
-                </p>
+            return (
+              <li
+                key={customer.id}
+                className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 transition-colors hover:border-blue-200 hover:bg-blue-50/50 sm:gap-3 dark:border-slate-800 dark:bg-slate-900/30 dark:hover:border-blue-500/30 dark:hover:bg-blue-500/5"
+              >
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold ${
+                    rankStyles[index] ??
+                    "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
+                  }`}
+                  aria-label={`Queue position ${index + 1}`}
+                >
+                  {index + 1}
+                </span>
 
-                <h3 className="truncate text-sm font-bold text-white">
-                  {customerName}
-                </h3>
-              </div>
-            </div>
+                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                  {customer.photoUrl ? (
+                    <Image
+                      src={customer.photoUrl}
+                      alt=""
+                      width={40}
+                      height={40}
+                      unoptimized
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    getInitials(customer.customerName) || (
+                      <UserRound size={18} />
+                    )
+                  )}
+                </div>
 
-            <span
-              className={`rounded-full px-3 py-1.5 text-[10px] font-bold ${getStatus(queue.status).color}`}
-            >
-              {getStatus(queue.status).label}
-            </span>
-          </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <p className="max-w-full truncate text-xs font-bold text-slate-900 dark:text-white">
+                      {customer.customerName}
+                    </p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${statusClass}`}
+                    >
+                      {customer.status === "called" ? "Called" : "Waiting"}
+                    </span>
+                  </div>
 
-          {/* QUEUE CODE */}
-          <div className="mt-7 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-blue-100/70">
-                Your queue number
-              </p>
+                  <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+                    {customer.queueCode} <span aria-hidden="true">·</span>{" "}
+                    {customer.serviceName}
+                  </p>
 
-              <p className="mt-1 font-mono text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-                {queue.queueCode}
-              </p>
-            </div>
-
-            <div className="mb-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-right backdrop-blur-sm">
-              <p className="text-[10px] text-blue-100/70">
-                Position
-              </p>
-
-              <p className="text-lg font-bold text-white">
-                {queue.position != null
-                  ? `#${queue.position}`
-                  : "—"}
-              </p>
-            </div>
-          </div>
-
-          {/* SERVICE DETAILS */}
-          <div className="mt-6 grid gap-3 border-t border-white/15 pt-4 sm:grid-cols-2">
-            <div className="flex min-w-0 items-start gap-2.5">
-              <div className="rounded-lg bg-white/10 p-2">
-                <CheckCircle2 size={16} />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-[10px] text-blue-100/70">
-                  Selected service
-                </p>
-
-                <p className="mt-0.5 truncate text-xs font-semibold text-white">
-                  {queue.serviceName}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex min-w-0 items-start gap-2.5">
-              <div className="rounded-lg bg-white/10 p-2">
-                <MapPin size={16} />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-[10px] text-blue-100/70">
-                  Business
-                </p>
-
-                <p className="mt-0.5 truncate text-xs font-semibold text-white">
-                  {queue.businessName}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* FOOTER */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
-            <div className="flex items-center gap-2 text-xs text-blue-100/80">
-              <CalendarDays size={14} />
-
-              {new Date(queue.createdAt).toLocaleDateString("en-GH", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </div>
-
-            {queue.estimatedWait && (
-              <div className="flex items-center gap-1.5 text-xs font-medium text-blue-100">
-                <Clock3 size={14} />
-                {queue.estimatedWait}
-              </div>
-            )}
-
-            <Link
-              href={`/my-queues/${queue.id}`}
-              className="inline-flex items-center gap-1 text-xs font-bold text-white transition hover:text-blue-200"
-            >
-              Queue details
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock3 size={11} />
+                      Joined {formatJoinedAt(customer.joinedAt)}
+                    </span>
+                    {phoneHref && (
+                      <a
+                        href={`tel:${phoneHref}`}
+                        className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline dark:text-blue-400"
+                        aria-label={`Call ${customer.customerName}`}
+                      >
+                        <Phone size={11} />
+                        {customer.phoneNumber}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       )}
     </DashboardCard>
   );

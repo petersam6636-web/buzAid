@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useUserWorkspace } from "@/components/UserWorkspaceProvider";
 import type {
   BusinessProfile,
   Service,
@@ -15,12 +16,16 @@ import type {
   MessagePreview,
   QueueActivityPoint,
   QueueCardData,
+  QueueCustomerPreview,
   QueueStatusCounts,
   SavedBusinessPreview,
 } from "./types";
 import CustomerDashboard from "./CustomerDashboard";
 
-type DashboardData = Omit<CustomerDashboardProps, "inboxHref">;
+type DashboardData = Omit<
+  CustomerDashboardProps,
+  "inboxHref" | "queueCustomersLoading" | "queueCustomersError"
+>;
 type QueueRow = Pick<
   ServiceQueue,
   | "id"
@@ -378,6 +383,7 @@ async function loadDashboardData(
     currentQueue,
     activeQueues: queueStatus.waiting + queueStatus.called,
     completedQueues: queueStatus.served,
+    queueCustomers: [],
     queueActivity: makeQueueActivity(queues),
     queueStatus,
     businesses: discoveredBusinesses.map(toBusinessPreview),
@@ -410,7 +416,89 @@ function getDashboardPreview(): DashboardData {
       peopleAhead: 1,
       estimatedWait: "About 5 minutes",
     },
-    activeQueues: 7,
+    queueCustomers: [
+      {
+        id: "preview-queue-customer-1",
+        customerName: "Ama Osei",
+        photoUrl: "/avatars/female.svg",
+        phoneNumber: null,
+        queueCode: "Q-021",
+        serviceName: "Consultation",
+        joinedAt: minutesAgo(140),
+        status: "called",
+      },
+      {
+        id: "preview-queue-customer-2",
+        customerName: "Kofi Mensah",
+        photoUrl: "/avatars/male.svg",
+        phoneNumber: null,
+        queueCode: "Q-022",
+        serviceName: "Standard haircut",
+        joinedAt: minutesAgo(115),
+        status: "waiting",
+      },
+      {
+        id: "preview-queue-customer-3",
+        customerName: "Abena Boateng",
+        photoUrl: "/avatars/female.svg",
+        phoneNumber: null,
+        queueCode: "Q-023",
+        serviceName: "Hair wash",
+        joinedAt: minutesAgo(95),
+        status: "called",
+      },
+      {
+        id: "preview-queue-customer-4",
+        customerName: "Kwame Asare",
+        photoUrl: "/avatars/male.svg",
+        phoneNumber: null,
+        queueCode: "Q-024",
+        serviceName: "Vehicle service",
+        joinedAt: minutesAgo(80),
+        status: "waiting",
+      },
+      {
+        id: "preview-queue-customer-5",
+        customerName: "Efua Owusu",
+        photoUrl: "/avatars/female.svg",
+        phoneNumber: null,
+        queueCode: "Q-025",
+        serviceName: "Consultation",
+        joinedAt: minutesAgo(60),
+        status: "waiting",
+      },
+      {
+        id: "preview-queue-customer-6",
+        customerName: "Kojo Appiah",
+        photoUrl: "/avatars/male.svg",
+        phoneNumber: null,
+        queueCode: "Q-026",
+        serviceName: "Standard haircut",
+        joinedAt: minutesAgo(45),
+        status: "waiting",
+      },
+      {
+        id: "preview-queue-customer-7",
+        customerName: "Akosua Agyeman",
+        photoUrl: "/avatars/female.svg",
+        phoneNumber: null,
+        queueCode: "Q-027",
+        serviceName: "Hair wash",
+        joinedAt: minutesAgo(25),
+        status: "waiting",
+      },
+      {
+        id: "preview-queue-customer-8",
+        customerName: "Yaw Frimpong",
+        photoUrl: "/avatars/male.svg",
+        phoneNumber: null,
+        queueCode: "Q-028",
+        serviceName: "Standard haircut",
+        joinedAt: minutesAgo(8),
+        status: "waiting",
+      },
+    ],
+    activeQueues: 8,
     completedQueues: 18,
     queueActivity: [
       { label: "Mon", queues: 2 },
@@ -422,7 +510,7 @@ function getDashboardPreview(): DashboardData {
       { label: "Sun", queues: 4 },
     ],
     queueStatus: {
-      waiting: 5,
+      waiting: 6,
       called: 2,
       served: 18,
       cancelled: 1,
@@ -569,6 +657,16 @@ function getDashboardPreview(): DashboardData {
 
 export default function CustomerDashboardLive() {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const {
+    people,
+    customers,
+    services,
+    loadPeople,
+    loadCustomers,
+    loadServices,
+    loadProject,
+  } = useUserWorkspace();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -578,9 +676,49 @@ export default function CustomerDashboardLive() {
   const [previewMode, setPreviewMode] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
+  const queueCustomers = useMemo<QueueCustomerPreview[]>(() => {
+    const customerById = new Map(
+      customers.data.map((customer) => [customer.user_id, customer]),
+    );
+    const serviceById = new Map(
+      services.data.map((service) => [service.id, service.service_name]),
+    );
+
+    return [...people.data]
+      .sort(
+        (left, right) =>
+          new Date(left.created_at).getTime() -
+          new Date(right.created_at).getTime(),
+      )
+      .slice(0, 8)
+      .map((person) => {
+        const customer = customerById.get(person.user_id);
+        const status: QueueCustomerPreview["status"] = person.called_at
+          ? "called"
+          : "waiting";
+        return {
+          id: person.id,
+          customerName: customer?.user_name || person.name || "Customer",
+          photoUrl: customer?.photo ?? null,
+          phoneNumber: customer?.phone_number ?? null,
+          queueCode: person.queue_code,
+          serviceName: serviceById.get(person.service_id) ?? "Service",
+          joinedAt: person.created_at,
+          status,
+        };
+      });
+  }, [customers.data, people.data, services.data]);
+  const queueCustomersLoading = [
+    people.status,
+    customers.status,
+    services.status,
+  ].some((status) => status === "idle" || status === "loading");
+  const queueCustomersError =
+    people.error ?? customers.error ?? services.error;
+
   useEffect(() => {
     let active = true;
-    const searchParams = new URLSearchParams(window.location.search);
+    const searchParams = new URLSearchParams(search);
     const liveRequested = searchParams.get("live") === "1";
     const previewRequested =
       !liveRequested &&
@@ -602,6 +740,8 @@ export default function CustomerDashboardLive() {
         window.clearTimeout(previewTimer);
       };
     }
+
+    void Promise.all([loadPeople(), loadCustomers(), loadServices()]);
 
     const supabase = createClient();
     let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -649,6 +789,18 @@ export default function CustomerDashboardLive() {
       try {
         const userId = await load();
         if (!userId || !active) return;
+        const business =
+          pathname === "/user/queue" ? await loadProject() : null;
+        const refreshQueue = () => {
+          if (business) {
+            void Promise.all([
+              loadPeople(true),
+              loadCustomers(true),
+            ]);
+          } else {
+            scheduleRefresh();
+          }
+        };
 
         channel = supabase
           .channel(`customer-dashboard-${userId}`)
@@ -658,16 +810,25 @@ export default function CustomerDashboardLive() {
               event: "*",
               schema: "public",
               table: "service_queues",
-              filter: `user_id=eq.${userId}`,
+              filter: business
+                ? `project_id=eq.${business.id}`
+                : `user_id=eq.${userId}`,
             },
-            scheduleRefresh,
+            refreshQueue,
           )
           .subscribe((status) => {
             if (!active) return;
             setLive(status === "SUBSCRIBED");
             if (status === "SUBSCRIBED") {
               setRealtimeError(null);
-              scheduleRefresh();
+              if (business) {
+                void Promise.all([
+                  loadPeople(true),
+                  loadCustomers(true),
+                ]);
+              } else {
+                scheduleRefresh();
+              }
             } else if (
               status === "CHANNEL_ERROR" ||
               status === "TIMED_OUT" ||
@@ -696,7 +857,15 @@ export default function CustomerDashboardLive() {
       if (refreshTimeout) clearTimeout(refreshTimeout);
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [attempt, pathname]);
+  }, [
+    attempt,
+    loadCustomers,
+    loadPeople,
+    loadProject,
+    loadServices,
+    pathname,
+    search,
+  ]);
 
   if (loading) {
     return (
@@ -792,7 +961,13 @@ export default function CustomerDashboardLive() {
           {previewMode ? "Switch to live data" : "View sample data"}
         </Link>
       </div>
-      <CustomerDashboard {...dashboard} inboxHref={inboxHref} />
+      <CustomerDashboard
+        {...dashboard}
+        inboxHref={inboxHref}
+        queueCustomers={previewMode ? dashboard.queueCustomers : queueCustomers}
+        queueCustomersLoading={previewMode ? false : queueCustomersLoading}
+        queueCustomersError={previewMode ? null : queueCustomersError}
+      />
     </>
   );
 }

@@ -22,6 +22,17 @@ export type QueueCardData = {
   estimatedWait?: string | null;
 };
 
+export type QueueCustomerPreview = {
+  id: string;
+  customerName: string;
+  photoUrl: string | null;
+  phoneNumber: string | null;
+  queueCode: string;
+  serviceName: string;
+  joinedAt: string;
+  status: "waiting" | "called";
+};
+
 export type QueueActivityPoint = {
   label: string;
   queues: number;
@@ -77,6 +88,9 @@ export type CustomerDashboardProps = {
 
   activeQueues: number;
   completedQueues: number;
+  queueCustomers: QueueCustomerPreview[];
+  queueCustomersLoading: boolean;
+  queueCustomersError: string | null;
 
   queueActivity: QueueActivityPoint[];
   queueStatus: QueueStatusCounts;

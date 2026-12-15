@@ -22,9 +22,11 @@ import type { CustomerDashboardProps } from "./types";
 export default function CustomerDashboard({
   profile,
   inboxHref,
-  currentQueue,
   activeQueues,
   completedQueues,
+  queueCustomers,
+  queueCustomersLoading,
+  queueCustomersError,
   queueActivity,
   queueStatus,
   businesses,
@@ -97,8 +99,9 @@ export default function CustomerDashboard({
           {/* 01. CURRENT QUEUE */}
           <div className="min-w-0 md:col-span-2 md:order-1 xl:order-none xl:col-span-12">
             <CurrentQueueCard
-              profile={profile}
-              queue={currentQueue}
+              customers={queueCustomers}
+              loading={queueCustomersLoading}
+              error={queueCustomersError}
             />
           </div>
 
