@@ -87,7 +87,7 @@ export default function BottomNavigation() {
     >
       <nav
         aria-label="Main navigation"
-        className="relative isolate grid h-[74px] w-full max-w-[460px] grid-cols-5 overflow-hidden rounded-[30px] border border-white/80 bg-white/70 p-1.5 shadow-[0_12px_45px_rgba(30,64,175,0.10),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-[32px] backdrop-saturate-[190%] dark:border-white/10 dark:bg-[#101B2D]/75 dark:shadow-[0_12px_45px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.08)]"
+        className="relative isolate grid h-[74px] w-full max-w-[460px] grid-cols-5 overflow-hidden rounded-[30px] border border-white/80 bg-white/70 p-1.5 shadow-[0_12px_45px_rgba(30,64,175,0.10),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-[32px] backdrop-saturate-[190%] pointer-events-auto dark:border-white/10 dark:bg-[#101B2D]/75 dark:shadow-[0_12px_45px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.08)]"
       >
         <div className="pointer-events-none absolute inset-x-5 top-0 h-7 rounded-full bg-gradient-to-b from-white/90 via-white/30 to-transparent blur-[5px] dark:from-white/20 dark:via-white/5" />
         <div className="pointer-events-none absolute left-8 right-8 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent dark:via-white/30" />

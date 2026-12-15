@@ -14,6 +14,10 @@ function isThemePreference(value: string | null): value is ThemePreference {
   return value === "light" || value === "dark" || value === "system";
 }
 
+function getServerThemeSnapshot(): ThemePreference {
+  return "system";
+}
+
 function getThemeSnapshot(): ThemePreference {
   if (typeof window === "undefined") return "system";
   if (currentTheme !== null) return currentTheme;
@@ -57,7 +61,7 @@ export default function AppProvider({
   const theme = useSyncExternalStore(
     subscribeToTheme,
     getThemeSnapshot,
-    () => "system"
+    getServerThemeSnapshot
   );
   const themeTimeout = useRef<number | null>(null);
   const hasAppliedTheme = useRef(false);
