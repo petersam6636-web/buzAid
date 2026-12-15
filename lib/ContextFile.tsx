@@ -124,7 +124,8 @@ export default function AppProvider({
   }, [theme]);
 
   return (
-    <AppContext.Provider value={{ userId, setUserId, theme, setTheme: updateTheme }}>
+    <AppContext.Provider value={{ 
+      userId, setUserId, theme, setTheme: updateTheme }}>
       {children}
     </AppContext.Provider>
   );

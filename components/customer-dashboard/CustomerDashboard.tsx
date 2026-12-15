@@ -95,7 +95,7 @@ export default function CustomerDashboard({
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-12">
 
           {/* 01. CURRENT QUEUE */}
-          <div className="min-w-0 md:col-span-2 xl:col-span-12">
+          <div className="min-w-0 md:col-span-2 md:order-1 xl:order-none xl:col-span-12">
             <CurrentQueueCard
               profile={profile}
               queue={currentQueue}
@@ -103,42 +103,42 @@ export default function CustomerDashboard({
           </div>
 
           {/* 02. ACTIVE QUEUES */}
-          <div className="min-w-0 xl:col-span-6">
+          <div className="min-w-0 md:order-2 xl:order-none xl:col-span-6">
             <ActiveQueuesCard count={activeQueues} />
           </div>
 
           {/* 03. COMPLETED QUEUES */}
-          <div className="min-w-0 xl:col-span-6">
+          <div className="min-w-0 md:order-3 xl:order-none xl:col-span-6">
             <CompletedQueuesCard count={completedQueues} />
           </div>
 
           {/* 04. QUEUE ACTIVITY */}
-          <div className="min-w-0 md:col-span-2 xl:col-span-7">
+          <div className="min-w-0 md:col-span-2 md:order-4 xl:order-none xl:col-span-7">
             <QueueActivityChart data={queueActivity} />
           </div>
 
           {/* 05. QUEUE STATUS */}
-          <div className="min-w-0 xl:col-span-5">
+          <div className="min-w-0 md:order-5 xl:order-none xl:col-span-5">
             <QueueStatusChart counts={queueStatus} />
           </div>
 
           {/* 06. DISCOVER BUSINESSES */}
-          <div className="min-w-0 md:col-span-2 xl:col-span-6">
+          <div className="min-w-0 md:col-span-2 md:order-7 xl:order-none xl:col-span-6">
             <DiscoverBusinessesCard businesses={businesses} />
           </div>
 
           {/* 07. POPULAR SERVICES */}
-          <div className="min-w-0 md:col-span-2 xl:col-span-6">
+          <div className="min-w-0 md:col-span-2 md:order-8 xl:order-none xl:col-span-6">
             <PopularServicesChart data={popularServices} />
           </div>
 
           {/* 08. SAVED BUSINESSES */}
-          <div className="min-w-0 xl:col-span-4">
+          <div className="min-w-0 md:order-9 xl:order-none xl:col-span-4">
             <SavedBusinessesCard businesses={savedBusinesses} />
           </div>
 
           {/* 09. MESSAGES */}
-          <div className="min-w-0 xl:col-span-4">
+          <div className="min-w-0 md:order-10 xl:order-none xl:col-span-4">
             <MessagesCard
               messages={messages}
               unreadCount={unreadMessages}
@@ -147,7 +147,7 @@ export default function CustomerDashboard({
           </div>
 
           {/* 10. CUSTOMER ACTIVITY */}
-          <div className="min-w-0 xl:col-span-4">
+          <div className="min-w-0 md:order-6 xl:order-none xl:col-span-4">
             <CustomerActivityCard activities={recentActivity} />
           </div>
 

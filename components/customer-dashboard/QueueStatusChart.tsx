@@ -2,10 +2,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  CircleDot,
-  PieChart,
-} from "lucide-react";
+import { PieChart } from "lucide-react";
 
 import DashboardCard from "./DashboardCard";
 import type { QueueStatusCounts } from "./types";

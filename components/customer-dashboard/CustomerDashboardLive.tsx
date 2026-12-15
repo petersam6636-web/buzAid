@@ -392,6 +392,181 @@ async function loadDashboardData(
   };
 }
 
+function getDashboardPreview(): DashboardData {
+  const now = Date.now();
+  const minutesAgo = (minutes: number) =>
+    new Date(now - minutes * 60_000).toISOString();
+
+  return {
+    profile: { name: "Jordan Mensah", photo: null },
+    currentQueue: {
+      id: "preview-current-queue",
+      queueCode: "Q-028",
+      serviceName: "Standard haircut",
+      businessName: "Northside Studio",
+      createdAt: minutesAgo(18),
+      status: "called",
+      position: 2,
+      peopleAhead: 1,
+      estimatedWait: "About 5 minutes",
+    },
+    activeQueues: 3,
+    completedQueues: 18,
+    queueActivity: [
+      { label: "Mon", queues: 2 },
+      { label: "Tue", queues: 4 },
+      { label: "Wed", queues: 3 },
+      { label: "Thu", queues: 6 },
+      { label: "Fri", queues: 5 },
+      { label: "Sat", queues: 8 },
+      { label: "Sun", queues: 4 },
+    ],
+    queueStatus: {
+      waiting: 5,
+      called: 2,
+      served: 18,
+      cancelled: 1,
+    },
+    businesses: [
+      {
+        id: "preview-business-1",
+        businessName: "Northside Studio",
+        category: "Barber",
+        city: "Accra",
+        photoUrl: null,
+        href: "/explore",
+      },
+      {
+        id: "preview-business-2",
+        businessName: "Care Point Clinic",
+        category: "Healthcare",
+        city: "Tema",
+        photoUrl: null,
+        href: "/explore",
+      },
+      {
+        id: "preview-business-3",
+        businessName: "Fresh Table",
+        category: "Restaurant",
+        city: "Accra",
+        photoUrl: null,
+        href: "/explore",
+      },
+      {
+        id: "preview-business-4",
+        businessName: "Quick Fix Garage",
+        category: "Repairs",
+        city: "Madina",
+        photoUrl: null,
+        href: "/explore",
+      },
+    ],
+    popularServices: [
+      { serviceName: "Standard haircut", queueCount: 12 },
+      { serviceName: "Consultation", queueCount: 9 },
+      { serviceName: "Hair wash", queueCount: 7 },
+      { serviceName: "Vehicle service", queueCount: 5 },
+      { serviceName: "Table booking", queueCount: 3 },
+    ],
+    savedBusinesses: [
+      {
+        id: "preview-saved-1",
+        businessName: "Northside Studio",
+        category: "Barber",
+        city: "Accra",
+        photoUrl: null,
+        href: "/explore",
+      },
+      {
+        id: "preview-saved-2",
+        businessName: "Care Point Clinic",
+        category: "Healthcare",
+        city: "Tema",
+        photoUrl: null,
+        href: "/explore",
+      },
+    ],
+    messages: [
+      {
+        id: "preview-message-1",
+        conversationId: "preview-conversation-1",
+        senderName: "Northside Studio",
+        preview: "Your appointment is coming up shortly.",
+        createdAt: minutesAgo(12),
+        unreadCount: 1,
+      },
+      {
+        id: "preview-message-2",
+        conversationId: "preview-conversation-2",
+        senderName: "Care Point Clinic",
+        preview: "Please bring your membership card.",
+        createdAt: minutesAgo(48),
+        unreadCount: 1,
+      },
+      {
+        id: "preview-message-3",
+        conversationId: "preview-conversation-3",
+        senderName: "Fresh Table",
+        preview: "We have confirmed your reservation.",
+        createdAt: minutesAgo(120),
+      },
+      {
+        id: "preview-message-4",
+        conversationId: "preview-conversation-4",
+        senderName: "Quick Fix Garage",
+        preview: "Your vehicle is ready for collection.",
+        createdAt: minutesAgo(300),
+        unreadCount: 1,
+      },
+      {
+        id: "preview-message-5",
+        conversationId: "preview-conversation-5",
+        senderName: "Northside Studio",
+        preview: "Thanks for visiting us today!",
+        createdAt: minutesAgo(1440),
+      },
+    ],
+    unreadMessages: 3,
+    recentActivity: [
+      {
+        id: "preview-activity-1",
+        title: "You were called",
+        description: "Standard haircut at Northside Studio",
+        createdAt: minutesAgo(18),
+        status: "info",
+      },
+      {
+        id: "preview-activity-2",
+        title: "Service completed",
+        description: "Consultation at Care Point Clinic",
+        createdAt: minutesAgo(180),
+        status: "success",
+      },
+      {
+        id: "preview-activity-3",
+        title: "Joined a queue",
+        description: "Vehicle service at Quick Fix Garage",
+        createdAt: minutesAgo(300),
+        status: "pending",
+      },
+      {
+        id: "preview-activity-4",
+        title: "Queue cancelled",
+        description: "Table booking at Fresh Table",
+        createdAt: minutesAgo(720),
+        status: "cancelled",
+      },
+      {
+        id: "preview-activity-5",
+        title: "Service completed",
+        description: "Hair wash at Northside Studio",
+        createdAt: minutesAgo(1440),
+        status: "success",
+      },
+    ],
+  };
+}
+
 export default function CustomerDashboardLive() {
   const pathname = usePathname();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -400,11 +575,31 @@ export default function CustomerDashboardLive() {
   const [realtimeError, setRealtimeError] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(true);
   const [live, setLive] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const supabase = createClient();
     let active = true;
+    const previewRequested =
+      process.env.NODE_ENV === "development" &&
+      new URLSearchParams(window.location.search).get("preview") === "1";
+
+    if (previewRequested) {
+      const previewTimer = window.setTimeout(() => {
+        if (!active) return;
+        setDashboard(getDashboardPreview());
+        setSignedIn(true);
+        setPreviewMode(true);
+        setLoading(false);
+      }, 0);
+
+      return () => {
+        active = false;
+        window.clearTimeout(previewTimer);
+      };
+    }
+
+    const supabase = createClient();
     let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
     let channel: ReturnType<typeof supabase.channel> | undefined;
 
@@ -427,7 +622,13 @@ export default function CustomerDashboardLive() {
       if (authError) throw authError;
       if (!user) {
         if (active) {
-          setSignedIn(false);
+          if (process.env.NODE_ENV === "development") {
+            setDashboard(getDashboardPreview());
+            setSignedIn(true);
+            setPreviewMode(true);
+          } else {
+            setSignedIn(false);
+          }
           setLoading(false);
         }
         return null;
@@ -438,7 +639,16 @@ export default function CustomerDashboardLive() {
         user.user_metadata as Record<string, unknown>;
       const result = await loadDashboardData(supabase, user.id, metadata);
       if (active) {
-        setDashboard(result);
+        const hasData =
+          result.activeQueues > 0 ||
+          result.completedQueues > 0 ||
+          result.businesses.length > 0 ||
+          result.savedBusinesses.length > 0 ||
+          result.messages.length > 0;
+        const usePreview =
+          process.env.NODE_ENV === "development" && !hasData;
+        setDashboard(usePreview ? getDashboardPreview() : result);
+        setPreviewMode(usePreview);
         setError(null);
         setLoading(false);
       }
@@ -501,7 +711,7 @@ export default function CustomerDashboardLive() {
   if (loading) {
     return (
       <main
-        className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 dark:bg-[#080E19]"
+        className="flex min-h-[70vh] items-center justify-center px-4"
         role="status"
       >
         <div className="flex items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -514,7 +724,7 @@ export default function CustomerDashboardLive() {
 
   if (!signedIn) {
     return (
-      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-4 text-center dark:bg-[#080E19]">
+      <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">
           Sign in to view your dashboard
         </h1>
@@ -534,7 +744,7 @@ export default function CustomerDashboardLive() {
 
   if (error && !dashboard) {
     return (
-      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-4 text-center dark:bg-[#080E19]">
+      <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">
           We couldn’t load your dashboard
         </h1>
@@ -564,13 +774,21 @@ export default function CustomerDashboardLive() {
   return (
     <>
       <div
-        className="flex items-center justify-center gap-2 bg-slate-50 px-4 pt-4 text-xs text-slate-500 dark:bg-[#080E19] dark:text-slate-400"
+        className="flex items-center justify-center gap-2 px-4 pt-4 text-xs text-slate-500 dark:text-slate-400"
         role="status"
       >
         <span
-          className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`}
+          className={`h-2 w-2 rounded-full ${
+            previewMode
+              ? "bg-blue-500"
+              : live
+                ? "bg-emerald-500"
+                : "bg-amber-500"
+          }`}
         />
-        {error ??
+        {previewMode
+          ? "Sample preview data - not saved to Supabase"
+          : error ??
           realtimeError ??
           (live
             ? "Live queue updates connected"
