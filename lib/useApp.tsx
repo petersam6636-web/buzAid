@@ -1,6 +1,6 @@
 
 import { useContext } from "react";
-import { AppContext } from "./contextFile";
+import { AppContext } from "./appContext";
 
 export function useApp() {
   const context = useContext(AppContext);
