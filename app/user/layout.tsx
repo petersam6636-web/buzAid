@@ -109,18 +109,22 @@ async function UserWorkspaceLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen md:pl-64">
+    <div className="flex min-h-screen">
       <UserNavigation />
-      <UserHeader
-        profileImage={profileImage}
-        userName={userName}
-        userGender={userGender}
-        homeHref="/user/queue"
-        searchAction={null}
-        inboxHref="/user/inbox"
-        profileHref="/user/settings"
-      />
-      {children}
+      <div className="min-w-0 flex-1 lg:pl-64">
+        <UserHeader
+          profileImage={profileImage}
+          userName={userName}
+          userGender={userGender}
+          homeHref="/user/queue"
+          searchAction="/explore"
+          inboxHref="/user/inbox"
+          profileHref="/user/settings"
+        />
+        <div className="mx-auto w-full max-w-7xl px-4 pb-28 sm:px-6 lg:px-8 lg:pb-10">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

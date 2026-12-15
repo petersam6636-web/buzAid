@@ -44,7 +44,7 @@ export default function UserNavigation() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-8 dark:border-slate-800 dark:bg-[#080F1C] md:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-8 dark:border-slate-800 dark:bg-[#080F1C] lg:flex">
         <Link
           href="/user/queue"
           prefetch
@@ -62,7 +62,7 @@ export default function UserNavigation() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-12 rounded-xl bg-blue-50 transition-transform duration-[30ms] ease-out motion-reduce:transition-none dark:bg-blue-950/50"
+            className="pointer-events-none absolute inset-x-0 top-0 h-12 rounded-xl bg-blue-600 shadow-md shadow-blue-600/20 transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
             style={{ transform: `translateY(${activeIndex * 48}px)` }}
           />
           {navigationItems.map((item, index) => {
@@ -78,7 +78,7 @@ export default function UserNavigation() {
                 aria-current={isActive ? "page" : undefined}
                 className={`relative z-10 flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-[30ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   isActive
-                    ? "text-blue-700 dark:text-blue-200"
+                  ? "text-white"
                     : "text-slate-600 hover:bg-slate-50 hover:text-blue-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-200"
                 }`}
               >
@@ -90,7 +90,7 @@ export default function UserNavigation() {
         </nav>
       </aside>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 md:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:hidden">
         <nav
           aria-label="Business navigation"
           className="pointer-events-auto relative isolate grid h-[74px] w-full max-w-[460px] grid-cols-5 overflow-hidden rounded-[30px] border border-white/80 bg-white/80 p-1.5 shadow-[0_8px_24px_rgba(30,64,175,0.10),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-[16px] backdrop-saturate-[150%] dark:border-white/10 dark:bg-[#101B2D]/85 dark:shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.08)]"
@@ -102,13 +102,13 @@ export default function UserNavigation() {
             className="pointer-events-none absolute left-[6px] top-[6px] z-20 h-[60px] w-[calc((100%-12px)/5)] transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
             style={{ transform: `translateX(${activeIndex * 100}%)` }}
           >
-            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-white/90 bg-gradient-to-b from-white/95 via-[#EFF6FF]/90 to-[#DBEAFE]/75 text-blue-700 shadow-[0_5px_18px_rgba(37,99,235,0.13),inset_0_1px_2px_white] dark:border-white/15 dark:from-[#355071]/90 dark:via-[#1C3552]/90 dark:to-[#14243A]/95 dark:text-blue-200 dark:shadow-[0_5px_20px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.15)]">
-              <div className="absolute left-3 right-3 top-0 h-4 rounded-full bg-white/90 blur-md dark:bg-blue-200/20" />
+            <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-blue-400/40 bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 text-white shadow-[0_5px_20px_rgba(37,99,235,0.32),inset_0_1px_2px_rgba(255,255,255,0.25)]">
+              <div className="absolute left-3 right-3 top-0 h-4 rounded-full bg-white/20 blur-md" />
               <ActiveIcon size={23} strokeWidth={2.1} />
               <span className="relative z-10 text-[10px] font-semibold tracking-wide">
                 {activeItem.name}
               </span>
-              <div className="absolute bottom-0 left-4 right-4 h-px bg-blue-300/70 dark:bg-blue-300/30" />
+              <div className="absolute bottom-0 left-4 right-4 h-px bg-white/40" />
             </div>
           </div>
 
