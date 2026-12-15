@@ -240,7 +240,7 @@ export default function CurrentQueueCard({
             aria-modal="true"
             aria-labelledby="queue-customers-title"
             tabIndex={-1}
-            className={`flex max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200 sm:max-h-[80vh] sm:rounded-3xl dark:border-slate-700 dark:bg-[#101827] ${
+            className={`flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200 sm:max-h-[80vh] sm:rounded-3xl dark:border-slate-700 dark:bg-[#101827] ${
               dialogVisible
                 ? "translate-y-0 scale-100 opacity-100"
                 : "translate-y-3 scale-[0.98] opacity-0"
