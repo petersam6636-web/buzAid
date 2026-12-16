@@ -17,9 +17,9 @@ import SavedBusinessesCard from "./SavedBusinessCard";
 import MessagesCard from "./MessagesCard";
 import CustomerActivityCard from "./CustomerActivityCard";
 import {
+  CalledCustomersCard,
   DailyOperationsCard,
   QueueWaitCard,
-  SalesSnapshotCard,
 } from "./BusinessOwnerCards";
 
 import type { CustomerDashboardProps } from "./types";
@@ -43,7 +43,6 @@ export default function CustomerDashboard({
   unreadMessages,
   recentActivity,
   businessOperations,
-  businessSales,
 }: CustomerDashboardProps) {
   const firstName = profile.name.trim().split(/\s+/)[0] || "Customer";
 
@@ -167,10 +166,10 @@ export default function CustomerDashboard({
             )}
           </div>
 
-          {/* 09. SALES */}
+          {/* 09. CALLED CUSTOMERS */}
           <div className="min-w-0 md:order-10 xl:order-none xl:col-span-4">
             {isBusinessOwner ? (
-              <SalesSnapshotCard summary={businessSales} />
+              <CalledCustomersCard customers={queueCustomers} />
             ) : (
               <MessagesCard
                 messages={messages}

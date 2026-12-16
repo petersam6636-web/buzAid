@@ -88,12 +88,6 @@ export type BusinessOperationsSummary = {
   called: number;
 };
 
-export type BusinessSalesSummary = {
-  salesToday: number;
-  expensesToday: number;
-  transactionCount: number;
-};
-
 export type CustomerDashboardProps = {
   profile: CustomerProfile;
   inboxHref: string;
@@ -121,5 +115,4 @@ export type CustomerDashboardProps = {
 
   recentActivity: CustomerActivityItem[];
   businessOperations: BusinessOperationsSummary;
-  businessSales: BusinessSalesSummary;
 };

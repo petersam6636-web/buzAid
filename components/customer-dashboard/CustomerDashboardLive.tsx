@@ -6,14 +6,12 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useUserWorkspace } from "@/components/UserWorkspaceProvider";
 import type {
-  BusinessLedger,
   BusinessProfile,
   Service,
   ServiceQueue,
 } from "@/types";
 import type {
   BusinessOperationsSummary,
-  BusinessSalesSummary,
   CustomerActivityItem,
   CustomerDashboardProps,
   MessagePreview,
@@ -55,7 +53,6 @@ type BusinessRow = Pick<
   | "village"
   | "suburb"
 >;
-type LedgerRow = Pick<BusinessLedger, "type" | "amount" | "created_at">;
 type ServiceRow = Pick<Service, "id" | "project_id" | "service_name">;
 type QueueState = QueueCardData["status"];
 
@@ -179,24 +176,6 @@ async function loadDashboardData(
         .order("created_at", { ascending: false })
         .limit(8);
   const today = new Date();
-  const todayStart = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-  const tomorrowStart = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate() + 1,
-  );
-  const ledgerRequest = projectId
-    ? supabase
-        .from("business_ledger")
-        .select("type, amount, created_at")
-        .eq("project_id", projectId)
-        .gte("created_at", todayStart.toISOString())
-        .lt("created_at", tomorrowStart.toISOString())
-    : Promise.resolve({ data: [], error: null });
   const queuesRequest = projectId
     ? supabase
         .from("service_queues")
@@ -218,7 +197,6 @@ async function loadDashboardData(
     savedResult,
     membershipResult,
     discoveredResult,
-    ledgerResult,
   ] = await Promise.all([
     supabase
       .from("roles")
@@ -229,7 +207,6 @@ async function loadDashboardData(
     savedBusinessesRequest,
     membershipsRequest,
     discoveredBusinessesRequest,
-    ledgerRequest,
   ]);
 
   if (roleResult.error) throw roleResult.error;
@@ -237,7 +214,6 @@ async function loadDashboardData(
   if (savedResult.error) throw savedResult.error;
   if (membershipResult.error) throw membershipResult.error;
   if (discoveredResult.error) throw discoveredResult.error;
-  if (ledgerResult.error) throw ledgerResult.error;
 
   const queues = (queueResult.data ?? []) as QueueRow[];
   const savedBusinessIds = [
@@ -324,28 +300,6 @@ async function loadDashboardData(
     waiting: queueStatus.waiting,
     called: queueStatus.called,
   };
-  const ledgerRows = (ledgerResult.data ?? []) as LedgerRow[];
-  const businessSales: BusinessSalesSummary = {
-    salesToday: ledgerRows.reduce(
-      (total, row) =>
-        row.type === "sale" || row.type === "income"
-          ? total + Number(row.amount)
-          : total,
-      0,
-    ),
-    expensesToday: ledgerRows.reduce(
-      (total, row) =>
-        row.type === "expense" ? total + Number(row.amount) : total,
-      0,
-    ),
-    transactionCount: ledgerRows.filter(
-      (row) =>
-        row.type === "sale" ||
-        row.type === "income" ||
-        row.type === "expense",
-    ).length,
-  };
-
   const latestActiveQueue = [...queues]
     .filter((queue) => activeQueueIds.has(queue.id))
     .sort(
@@ -481,7 +435,6 @@ async function loadDashboardData(
     unreadMessages,
     recentActivity,
     businessOperations,
-    businessSales,
   };
 }
 
@@ -712,11 +665,6 @@ function getDashboardPreview(isBusinessOwner = false): DashboardData {
       servedToday: 4,
       waiting: 6,
       called: 2,
-    },
-    businessSales: {
-      salesToday: 0,
-      expensesToday: 0,
-      transactionCount: 0,
     },
     recentActivity: [
       {

@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, Blocks, Search, UserRound } from "lucide-react";
+import { Bell, Search, UserRound } from "lucide-react";
 
 type HeaderProps = {
   profileImage?: string | null;
@@ -76,12 +76,19 @@ export default function UserHeader({
             className="group flex w-fit items-center gap-3"
             aria-label="Buzaid dashboard"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20 transition-transform duration-200 group-hover:scale-105">
-              <Blocks size={22} strokeWidth={2.2} />
+            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm transition-transform duration-200 group-hover:scale-105 dark:border-slate-700">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={40}
+                height={40}
+                priority
+                className="h-full w-full object-contain"
+              />
             </span>
 
             <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Buz<span className="text-blue-600">|</span>Aid
+              Buzaid
             </span>
           </Link>
 
@@ -138,12 +145,19 @@ export default function UserHeader({
             className="flex min-w-0 items-center gap-2.5"
             aria-label="Buzaid dashboard"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20">
-              <Blocks size={20} strokeWidth={2.2} />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm dark:border-slate-700">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={36}
+                height={36}
+                priority
+                className="h-full w-full object-contain"
+              />
             </span>
 
             <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Buz<span className="text-blue-600">|</span>Aid
+              Buzaid
             </span>
           </Link>
 
