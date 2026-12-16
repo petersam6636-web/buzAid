@@ -1049,9 +1049,12 @@ export default function CustomerDashboardLive() {
         </p>
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             setLoading(true);
             setError(null);
+            if (isBusinessDashboard) {
+              await loadProject(true);
+            }
             setAttempt((value) => value + 1);
           }}
           className="mt-5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"

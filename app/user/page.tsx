@@ -27,7 +27,7 @@ async function UserRedirect({
   searchParams,
 }: {
   searchParams: Promise<{ id?: string | string[] }>;
-}) {
+}): Promise<never> {
   const supabase = await createClient();
   const {
     data: { user },

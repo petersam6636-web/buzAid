@@ -72,7 +72,7 @@ type UserWorkspaceContextValue = {
   loadPeople: (force?: boolean) => Promise<void>;
   loadCustomers: (force?: boolean) => Promise<void>;
   loadInbox: () => Promise<void>;
-  loadProject: () => Promise<UserProject | null>;
+  loadProject: (force?: boolean) => Promise<UserProject | null>;
   getProjectError: () => string | null;
 };
 
@@ -141,7 +141,13 @@ export function UserWorkspaceProvider({
   }, []);
   const getProjectError = useCallback(() => projectErrorRef.current, []);
 
-  const loadProject = useCallback(async () => {
+  const loadProject = useCallback(async (force = false) => {
+    if (force) {
+      projectLoadedRef.current = false;
+      projectRef.current = null;
+      projectErrorRef.current = null;
+    }
+
     if (projectLoadedRef.current) return projectRef.current;
     if (projectRequestRef.current) return projectRequestRef.current;
 
@@ -156,6 +162,15 @@ export function UserWorkspaceProvider({
         if (error) throw error;
 
         const result = (data as UserProject | null) ?? null;
+        if (!result) {
+          const message =
+            "No business project is linked to this signed-in account. Verify that the project row uses this account's user ID and is readable by its owner.";
+          projectErrorRef.current = message;
+          projectLoadedRef.current = true;
+          setProject({ data: null, status: "error", error: message });
+          return null;
+        }
+
         projectRef.current = result;
         projectErrorRef.current = null;
         projectLoadedRef.current = true;
