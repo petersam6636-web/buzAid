@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 
 import { createBrowserClient } from "@supabase/ssr";
-import type { Database } from "@/types/database";
+import type { Database } from "@/types";
 
 import {
   ArrowLeft,
@@ -460,6 +460,7 @@ export default function ProjectDetailsForm({
 
           <ProjectSuccess
             businessName={formData.business_name}
+            loginUserId={userId}
           />
 
           <ProjectDetailsFooter />

@@ -65,7 +65,7 @@ async function UserWorkspaceLayout({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    redirect("/");
+    redirect("/register");
   }
 
   const { data: role, error: roleError } = await supabase
@@ -79,7 +79,7 @@ async function UserWorkspaceLayout({ children }: { children: ReactNode }) {
   }
 
   if (role?.role !== "user") {
-    redirect("/");
+    redirect("/register");
   }
 
   const metadata = user.user_metadata;

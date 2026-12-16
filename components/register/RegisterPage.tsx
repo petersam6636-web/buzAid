@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -17,9 +17,67 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [isCheckingRole, setIsCheckingRole] = useState(true);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const checkCurrentUserRole = async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError && authError.name !== "AuthSessionMissingError") {
+        throw authError;
+      }
+
+      if (!user) {
+        if (active) setIsCheckingRole(false);
+        return;
+      }
+
+      const { data: roleData, error: roleError } = await supabase
+        .from("roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (roleError) throw roleError;
+
+      if (roleData?.role === "user") {
+        setUserId(user.id);
+        router.replace(`/user?id=${encodeURIComponent(user.id)}`);
+        return;
+      }
+
+      if (roleData?.role === "admin") {
+        setUserId(user.id);
+        router.replace("/admin");
+        return;
+      }
+
+      if (active) setIsCheckingRole(false);
+    };
+
+    void checkCurrentUserRole().catch((checkError: unknown) => {
+      if (!active) return;
+      setError(
+        checkError instanceof Error
+          ? checkError.message
+          : "Could not verify your account role.",
+      );
+      setIsCheckingRole(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [router, setUserId]);
 
   function getRegistrationDestination() {
     if (
@@ -142,6 +200,20 @@ export default function RegisterPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (isCheckingRole) {
+    return (
+      <main
+        className="flex min-h-screen items-center justify-center px-5 py-12"
+        role="status"
+      >
+        <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+          <Loader2 size={18} className="animate-spin text-blue-600" />
+          Checking your account...
+        </div>
+      </main>
+    );
   }
 
   return (
