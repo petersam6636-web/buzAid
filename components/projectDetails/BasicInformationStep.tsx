@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ImagePlus, UploadCloud } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type {
@@ -116,6 +116,17 @@ export default function BasicInformationStep({
         </p>
 
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Upload business logo"
+          aria-describedby="business_logo_help"
+          onClick={() => logoInputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              logoInputRef.current?.click();
+            }
+          }}
           onDragOver={(event) => {
             event.preventDefault();
             setIsDraggingLogo(true);
@@ -131,10 +142,10 @@ export default function BasicInformationStep({
             setIsDraggingLogo(false);
           }}
           onDrop={handleLogoDrop}
-          className={`group relative flex min-h-28 items-center gap-4 rounded-2xl border border-dashed p-4 transition duration-200 ${
+          className={`group relative flex min-h-28 cursor-pointer items-center gap-4 rounded-2xl border border-dashed p-4 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${
             isDraggingLogo
               ? "scale-[1.01] border-blue-500 bg-blue-50 shadow-md shadow-blue-500/10 dark:bg-blue-500/10"
-              : "border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/70 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-blue-500/60 dark:hover:bg-blue-500/5"
+              : "border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/70 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-blue-500/60 dark:hover:bg-blue-500/10"
           }`}
         >
           <input
@@ -144,6 +155,8 @@ export default function BasicInformationStep({
             accept="image/jpeg,image/png,image/webp"
             aria-labelledby="business_logo_label"
             aria-required="true"
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
             onChange={(event) => {
               handleLogoChange(event.target.files?.[0] ?? null);
               event.currentTarget.value = "";
@@ -171,24 +184,15 @@ export default function BasicInformationStep({
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
-              {data.business_logo?.name ?? "Drop your logo here"}
+              {data.business_logo?.name ?? "Choose a logo or drop it here"}
             </p>
             <p
               id="business_logo_help"
               aria-live="polite"
               className="mt-1 text-[10px] leading-4 text-slate-500 dark:text-slate-400"
             >
-              JPG, PNG or WebP · Max 5 MB
+              Click anywhere to choose · JPG, PNG or WebP · Max 5 MB
             </p>
-            <button
-              type="button"
-              onClick={() => logoInputRef.current?.click()}
-              aria-describedby="business_logo_help"
-              className="mt-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-white px-2.5 text-[10px] font-semibold text-blue-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white hover:ring-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-blue-300 dark:ring-slate-700 dark:hover:bg-blue-600 dark:hover:text-white"
-            >
-              <UploadCloud size={13} />
-              {data.business_logo ? "Change logo" : "Browse files"}
-            </button>
           </div>
         </div>
       </div>

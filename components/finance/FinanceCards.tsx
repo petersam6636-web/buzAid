@@ -1776,7 +1776,6 @@ export function CreateDebtDialog({
           phone_number: phone.trim() || null,
           amount: value,
           amount_paid: 0,
-          balance: value,
           description: description.trim() || null,
           due_date: dueDate || null,
           status: "pending",
@@ -1960,7 +1959,6 @@ export function RecordDebtPaymentDialog({
         .from("business_debts")
         .update({
           amount_paid: nextPaid,
-          balance: nextBalance,
           status: nextBalance === 0 ? "paid" : "partially_paid",
           updated_at: new Date().toISOString(),
         })
