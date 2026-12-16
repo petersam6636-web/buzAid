@@ -123,16 +123,16 @@ function DashboardContent({
               className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-2 lg:grid-cols-4 xl:col-span-12 xl:grid-cols-12 xl:gap-5"
             >
               <div className="min-w-0 xl:col-span-3">
-                <DailyFinanceCard projectId={projectId} metric="income" />
-              </div>
-              <div className="min-w-0 xl:col-span-3">
-                <DailyFinanceCard projectId={projectId} metric="expenses" />
-              </div>
-              <div className="min-w-0 xl:col-span-3">
                 <DailyFinanceCard projectId={projectId} metric="sales" />
               </div>
               <div className="min-w-0 xl:col-span-3">
                 <DailyFinanceCard projectId={projectId} metric="netCash" />
+              </div>
+              <div className="min-w-0 xl:col-span-3">
+                <DailyFinanceCard projectId={projectId} metric="income" />
+              </div>
+              <div className="min-w-0 xl:col-span-3">
+                <DailyFinanceCard projectId={projectId} metric="expenses" />
               </div>
             </section>
 

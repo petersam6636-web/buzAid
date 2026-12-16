@@ -50,6 +50,7 @@ import {
   useFinanceDashboardState,
   useFinanceRevision,
 } from "./FinanceRealtimeProvider";
+import type { FinanceRevisionScope } from "./FinanceRealtimeProvider";
 
 import type {
   BusinessLedgerRow,
@@ -213,8 +214,9 @@ function EmptyBlock({ message }: { message: string }) {
 function useFinanceQuery<T>(
   load: () => Promise<T>,
   previewData?: T,
+  revisionScope: FinanceRevisionScope = "all",
 ) {
-  const revision = useFinanceRevision();
+  const revision = useFinanceRevision(revisionScope);
   const { previewMode } = useFinanceDashboardState();
 
   const [data, setData] = useState<T | null>(null);
@@ -391,23 +393,36 @@ function getFinancePreviewDebts(): BusinessDebtsRow[] {
   ];
 }
 
-function useLedger(projectId: string) {
+function useLedger(
+  projectId: string,
+  ledgerType?: BusinessLedgerRow["type"],
+  revisionScope: FinanceRevisionScope = "all",
+) {
   const supabase = useMemo(() => createClient(), []);
-  const previewData = useMemo(() => getFinancePreviewLedger(), []);
+  const previewData = useMemo(() => {
+    const records = getFinancePreviewLedger();
+    return ledgerType
+      ? records.filter((record) => record.type === ledgerType)
+      : records;
+  }, [ledgerType]);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
+    const query = supabase
       .from("business_ledger")
       .select("*")
       .eq("project_id", projectId)
       .order("created_at", { ascending: false });
+    const filteredQuery = ledgerType
+      ? query.eq("type", ledgerType)
+      : query;
+    const { data, error } = await filteredQuery;
 
     if (error) throw error;
 
     return (data ?? []) as BusinessLedgerRow[];
-  }, [projectId, supabase]);
+  }, [ledgerType, projectId, supabase]);
 
-  return useFinanceQuery(load, previewData);
+  return useFinanceQuery(load, previewData, revisionScope);
 }
 
 function useDebts(projectId: string) {
@@ -807,7 +822,17 @@ export function DailyFinanceCard({
   projectId: string;
   metric: "income" | "expenses" | "sales" | "netCash";
 }) {
-  const { data, loading, error } = useLedger(projectId);
+  const queryConfig = ({
+    income: { ledgerType: "income", revisionScope: "income" },
+    expenses: { ledgerType: "expense", revisionScope: "expense" },
+    sales: { ledgerType: "sale", revisionScope: "sale" },
+    netCash: { ledgerType: undefined, revisionScope: "netCash" },
+  } as const)[metric];
+  const { data, loading, error } = useLedger(
+    projectId,
+    queryConfig.ledgerType,
+    queryConfig.revisionScope,
+  );
   const totals = useMemo(
     () => getTodayFinancialTotals(data ?? []),
     [data],
@@ -1640,6 +1665,7 @@ export function AddSaleDialog({
   onClose: () => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const { notifyLedgerChange } = useFinanceDashboardState();
 
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -1683,6 +1709,7 @@ export function AddSaleDialog({
 
       if (insertError) throw insertError;
 
+      notifyLedgerChange(["sale"]);
       setAmount("");
       setDescription("");
       onClose();
@@ -1734,6 +1761,7 @@ export function CreateDebtDialog({
   onClose: () => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const { notifyLedgerChange } = useFinanceDashboardState();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -1812,6 +1840,7 @@ export function CreateDebtDialog({
         throw ledgerError;
       }
 
+      notifyLedgerChange(["sale"]);
       setName("");
       setPhone("");
       setAmount("");

@@ -1,7 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +21,7 @@ import {
   Trash2,
   UploadCloud,
   Wrench,
+  X,
 } from "lucide-react";
 
 import { useUserWorkspace } from "@/components/UserWorkspaceProvider";
@@ -43,7 +54,7 @@ const imageExtensions: Record<string, string> = {
 };
 
 const inputClass =
-  "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-400/15";
+  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-400/15";
 
 const primaryButtonClass =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B1220] disabled:cursor-not-allowed disabled:opacity-60";
@@ -196,7 +207,14 @@ function FormField({
   multiline?: boolean;
   required?: boolean;
 }) {
-  const fieldId = `service-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const fieldId = useId();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    if (!multiline || !textareaRef.current) return;
+    textareaRef.current.style.height = "auto";
+    textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+  }, [multiline, value]);
 
   return (
     <div>
@@ -209,12 +227,17 @@ function FormField({
       </label>
       {multiline ? (
         <textarea
+          ref={textareaRef}
           id={fieldId}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onInput={(event) => {
+            event.currentTarget.style.height = "auto";
+            event.currentTarget.style.height = `${event.currentTarget.scrollHeight}px`;
+          }}
           placeholder={placeholder}
-          rows={4}
-          className={`${inputClass} h-auto resize-y py-3`}
+          rows={1}
+          className={`${inputClass} min-h-24 resize-none overflow-hidden py-3`}
         />
       ) : (
         <input
@@ -226,9 +249,85 @@ function FormField({
           min={min}
           step={step}
           required={required}
-          className={inputClass}
+          className={`${inputClass} h-11`}
         />
       )}
+    </div>
+  );
+}
+
+function ServiceDialog({
+  title,
+  description,
+  onClose,
+  children,
+}: {
+  title: string;
+  description?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() =>
+      closeButtonRef.current?.focus(),
+    );
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5"
+      onClick={onClose}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#101827] sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-3xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-6">
+          <div className="min-w-0">
+            <h2
+              id={titleId}
+              className="truncate text-lg font-bold text-slate-950 dark:text-white"
+            >
+              {title}
+            </h2>
+            {description && (
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {description}
+              </p>
+            )}
+          </div>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            <X size={18} />
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
+          {children}
+        </div>
+      </section>
     </div>
   );
 }
@@ -248,6 +347,21 @@ export default function ServicesManagement() {
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [serviceDetails, setServiceDetails] =
+    useState<ManagedService | null>(null);
+  const [optionService, setOptionService] = useState<ManagedService | null>(
+    null,
+  );
+  const [optionDraft, setOptionDraft] = useState<
+    Omit<ServiceOptionDraft, "key">
+  >({
+    name: "",
+    description: "",
+    price: "",
+    image: null,
+  });
+  const [optionError, setOptionError] = useState("");
+  const [isSavingOption, setIsSavingOption] = useState(false);
 
   useEffect(() => {
     void loadProject();
@@ -372,6 +486,27 @@ export default function ServicesManagement() {
     setIsAdding(true);
   };
 
+  const closeServiceDetails = useCallback(() => {
+    setServiceDetails(null);
+  }, []);
+
+  const closeOptionDialog = useCallback(() => {
+    setOptionService(null);
+    setOptionError("");
+  }, []);
+
+  const openOptionDialog = useCallback((service: ManagedService) => {
+    setOptionDraft({
+      name: "",
+      description: "",
+      price: "",
+      image: null,
+    });
+    setOptionError("");
+    setServiceDetails(null);
+    setOptionService(service);
+  }, []);
+
   const validateStep = () => {
     if (step === 0) {
       if (!draft.name.trim() || !draft.category.trim()) {
@@ -446,6 +581,69 @@ export default function ServicesManagement() {
     uploadedPaths.push(path);
     const { data } = supabase.storage.from("attachments").getPublicUrl(path);
     return data.publicUrl;
+  };
+
+  const addServiceOption = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!optionService) return;
+
+    const name = optionDraft.name.trim();
+    const price = optionDraft.price.trim() ? Number(optionDraft.price) : null;
+    if (!name) {
+      setOptionError("Enter a name for this service option.");
+      return;
+    }
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      setOptionError("Enter a valid price or leave it blank.");
+      return;
+    }
+    if (
+      optionDraft.image &&
+      (!imageExtensions[optionDraft.image.type] ||
+        optionDraft.image.size > 5 * 1024 * 1024)
+    ) {
+      setOptionError("Choose a JPG, PNG or WebP image smaller than 5 MB.");
+      return;
+    }
+
+    setIsSavingOption(true);
+    setOptionError("");
+    const uploadedPaths: string[] = [];
+
+    try {
+      const imageUrl = await uploadImage(optionDraft.image, uploadedPaths);
+      const { error } = await supabase.from("service_sub").insert({
+        service_id: optionService.id,
+        name,
+        description: optionDraft.description.trim() || null,
+        price,
+        image_url: imageUrl,
+      });
+
+      if (error) throw error;
+
+      setNotice(`${name} was added to ${optionService.service_name}.`);
+      setOptionService(null);
+      setOptionDraft({ name: "", description: "", price: "", image: null });
+      setListStatus("loading");
+      setReloadKey((current) => current + 1);
+    } catch (error) {
+      const originalMessage = getErrorMessage(error);
+      if (uploadedPaths.length > 0) {
+        const { error: cleanupError } = await supabase.storage
+          .from("attachments")
+          .remove(uploadedPaths);
+        setOptionError(
+          cleanupError
+            ? `${originalMessage} The uploaded image could not be removed: ${cleanupError.message}`
+            : originalMessage,
+        );
+      } else {
+        setOptionError(originalMessage);
+      }
+    } finally {
+      setIsSavingOption(false);
+    }
   };
 
   const addService = async () => {
@@ -571,6 +769,7 @@ export default function ServicesManagement() {
   }
 
   return (
+    <>
     <main className="mx-auto w-full max-w-5xl py-6 sm:py-9">
       {!isAdding ? (
         <>
@@ -708,6 +907,23 @@ export default function ServicesManagement() {
                         </ul>
                       </div>
                     )}
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <button
+                        type="button"
+                        onClick={() => setServiceDetails(service)}
+                        className="text-xs font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 transition hover:text-blue-800 dark:text-blue-300 dark:decoration-blue-500/50 dark:hover:text-blue-200"
+                      >
+                        View more
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openOptionDialog(service)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 transition hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-300"
+                      >
+                        <Plus size={14} />
+                        Add sub-service
+                      </button>
+                    </div>
                   </div>
                 </li>
               ))}
@@ -887,6 +1103,7 @@ export default function ServicesManagement() {
                               updateOption(option.key, "description", value)
                             }
                             placeholder="Optional details"
+                            multiline
                           />
                         </div>
                         <div className="sm:col-span-2">
@@ -1014,5 +1231,202 @@ export default function ServicesManagement() {
         </section>
       )}
     </main>
+    {serviceDetails && (
+      <ServiceDialog
+        title={serviceDetails.service_name}
+        onClose={closeServiceDetails}
+      >
+        <div className="space-y-6">
+          {serviceDetails.image_url && (
+            <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
+              <Image
+                src={serviceDetails.image_url}
+                alt={`${serviceDetails.service_name} service`}
+                fill
+                unoptimized
+                sizes="(max-width: 672px) 100vw, 600px"
+                className="object-cover"
+              />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                {serviceDetails.category}
+              </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Service
+              </p>
+            </div>
+            {formatPrice(serviceDetails.price) && (
+              <p className="text-lg font-bold text-slate-950 dark:text-white">
+                {formatPrice(serviceDetails.price)}
+              </p>
+            )}
+          </div>
+          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Description
+            </h3>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {serviceDetails.description || "No description provided."}
+            </p>
+          </div>
+          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Service options
+              </h3>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {serviceDetails.options.length}
+              </span>
+            </div>
+            {serviceDetails.options.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                No sub-services added yet.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+                {serviceDetails.options.map((option) => (
+                  <li
+                    key={option.id}
+                    className="flex items-start gap-3 py-4 first:pt-1"
+                  >
+                    {option.image_url ? (
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
+                        <Image
+                          src={option.image_url}
+                          alt=""
+                          fill
+                          unoptimized
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      </span>
+                    ) : (
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
+                        <Wrench size={17} />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                          {option.name}
+                        </h4>
+                        {formatPrice(option.price) && (
+                          <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+                            {formatPrice(option.price)}
+                          </span>
+                        )}
+                      </div>
+                      {option.description && (
+                        <p className="mt-1 whitespace-pre-wrap text-sm leading-5 text-slate-600 dark:text-slate-400">
+                          {option.description}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button
+              type="button"
+              onClick={() => openOptionDialog(serviceDetails)}
+              className={`${secondaryButtonClass} mt-4`}
+            >
+              <Plus size={15} />
+              Add sub-service
+            </button>
+          </div>
+        </div>
+      </ServiceDialog>
+    )}
+    {optionService && (
+      <ServiceDialog
+        title="Add sub-service"
+        description={`Add an option for ${optionService.service_name}.`}
+        onClose={closeOptionDialog}
+      >
+        <form onSubmit={addServiceOption} className="space-y-5">
+          <FormField
+            label="Option name"
+            value={optionDraft.name}
+            onChange={(value) =>
+              setOptionDraft((current) => ({ ...current, name: value }))
+            }
+            placeholder="e.g. iPhone 13 repair"
+            required
+          />
+          <FormField
+            label="Price (GHS)"
+            value={optionDraft.price}
+            onChange={(value) =>
+              setOptionDraft((current) => ({ ...current, price: value }))
+            }
+            placeholder="Optional"
+            type="number"
+            min="0"
+            step="0.01"
+          />
+          <FormField
+            label="Description"
+            value={optionDraft.description}
+            onChange={(value) =>
+              setOptionDraft((current) => ({
+                ...current,
+                description: value,
+              }))
+            }
+            placeholder="Describe this option"
+            multiline
+          />
+          <div>
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Option image
+            </p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Optional image for this sub-service.
+            </p>
+            <div className="mt-3">
+              <ServiceImageField
+                file={optionDraft.image}
+                onChange={(image) =>
+                  setOptionDraft((current) => ({ ...current, image }))
+                }
+                label="Add option image"
+              />
+            </div>
+          </div>
+          {optionError && (
+            <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+              {optionError}
+            </p>
+          )}
+          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={closeOptionDialog}
+              disabled={isSavingOption}
+              className={secondaryButtonClass}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSavingOption}
+              className={primaryButtonClass}
+            >
+              {isSavingOption ? (
+                <LoaderCircle size={16} className="animate-spin" />
+              ) : (
+                <Check size={16} />
+              )}
+              {isSavingOption ? "Adding option…" : "Add sub-service"}
+            </button>
+          </div>
+        </form>
+      </ServiceDialog>
+    )}
+    </>
   );
 }
