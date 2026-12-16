@@ -38,11 +38,15 @@ import {
   formatMoney,
   getDailyFinancials,
   getDailySales,
+  getFinancePreviewLedger,
   getDebtBalance,
   getTodayFinancialTotals,
 } from "./finance-utils";
 
-import { useFinanceRevision } from "./FinanceRealtimeProvider";
+import {
+  useFinanceDashboardState,
+  useFinanceRevision,
+} from "./FinanceRealtimeProvider";
 
 import type {
   BusinessLedgerRow,
@@ -118,8 +122,12 @@ function EmptyBlock({ message }: { message: string }) {
   );
 }
 
-function useFinanceQuery<T>(load: () => Promise<T>) {
+function useFinanceQuery<T>(
+  load: () => Promise<T>,
+  previewData?: T,
+) {
   const revision = useFinanceRevision();
+  const { previewMode } = useFinanceDashboardState();
 
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
@@ -129,6 +137,15 @@ function useFinanceQuery<T>(load: () => Promise<T>) {
     let active = true;
 
     async function execute() {
+      if (previewMode && previewData !== undefined) {
+        if (active) {
+          setData(previewData);
+          setError(null);
+          setLoading(false);
+        }
+        return;
+      }
+
       setLoading(true);
       setError(null);
 
@@ -156,7 +173,7 @@ function useFinanceQuery<T>(load: () => Promise<T>) {
     return () => {
       active = false;
     };
-  }, [load, revision]);
+  }, [load, previewData, previewMode, revision]);
 
   return { data, loading, error };
 }
@@ -214,8 +231,51 @@ function MetricCard({
 // DATA LOADER
 // =====================================================
 
+function getFinancePreviewDate(daysAgo: number) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() - daysAgo);
+  return date.toISOString();
+}
+
+function getFinancePreviewDebts(): BusinessDebtsRow[] {
+  return [
+    {
+      id: "preview-debt-1",
+      project_id: "preview-project",
+      full_name: "Ama Osei",
+      phone_number: null,
+      amount: 600,
+      amount_paid: 150,
+      balance: 450,
+      description: "Service credit",
+      due_date: null,
+      status: "partially_paid",
+      created_at: getFinancePreviewDate(1),
+      updated_at: getFinancePreviewDate(0),
+      service_mode: "in_person",
+    },
+    {
+      id: "preview-debt-2",
+      project_id: "preview-project",
+      full_name: "Kofi Mensah",
+      phone_number: null,
+      amount: 320,
+      amount_paid: 0,
+      balance: 320,
+      description: "Product purchase",
+      due_date: null,
+      status: "pending",
+      created_at: getFinancePreviewDate(2),
+      updated_at: getFinancePreviewDate(2),
+      service_mode: "in_person",
+    },
+  ];
+}
+
 function useLedger(projectId: string) {
   const supabase = useMemo(() => createClient(), []);
+  const previewData = useMemo(() => getFinancePreviewLedger(), []);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -229,11 +289,12 @@ function useLedger(projectId: string) {
     return (data ?? []) as BusinessLedgerRow[];
   }, [projectId, supabase]);
 
-  return useFinanceQuery(load);
+  return useFinanceQuery(load, previewData);
 }
 
 function useDebts(projectId: string) {
   const supabase = useMemo(() => createClient(), []);
+  const previewData = useMemo(() => getFinancePreviewDebts(), []);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -247,7 +308,7 @@ function useDebts(projectId: string) {
     return (data ?? []) as BusinessDebtsRow[];
   }, [projectId, supabase]);
 
-  return useFinanceQuery(load);
+  return useFinanceQuery(load, previewData);
 }
 
 // =====================================================
@@ -420,7 +481,7 @@ export function DebtCollectedCard({
     );
   }, [projectId, supabase]);
 
-  const { data, loading, error } = useFinanceQuery(load);
+  const { data, loading, error } = useFinanceQuery(load, 230);
 
   return (
     <div className="h-full">
@@ -886,7 +947,8 @@ export function RecentTransactionsCard({
     return (data ?? []) as BusinessLedgerRow[];
   }, [projectId, supabase]);
 
-  const { data, loading, error } = useFinanceQuery(load);
+  const previewData = useMemo(() => getFinancePreviewLedger(), []);
+  const { data, loading, error } = useFinanceQuery(load, previewData);
 
   const styles: Record<string, string> = {
     sale: "bg-green-50 text-green-600 dark:bg-green-500/10",
@@ -972,6 +1034,7 @@ export function CustomerDebtsCard({
   onRecordPayment: (debt: BusinessDebtsRow) => void;
 }) {
   const { data, loading, error } = useDebts(projectId);
+  const { previewMode } = useFinanceDashboardState();
 
   const owing = (data ?? []).filter(
     (debt) => getDebtBalance(debt) > 0
@@ -1024,10 +1087,12 @@ export function CustomerDebtsCard({
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => onRecordPayment(debt)}
-                  className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                  disabled={previewMode}
+                  className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Add payment
+                  {previewMode ? "Sample only" : "Add payment"}
                 </button>
               </div>
             </div>
@@ -1076,7 +1141,30 @@ export function RecentDebtPaymentsCard({
     }));
   }, [projectId, supabase]);
 
-  const { data, loading, error } = useFinanceQuery(load);
+  const previewData = useMemo(
+    () => [
+      {
+        id: "preview-payment-1",
+        debt_id: "preview-debt-1",
+        amount: 150,
+        payment_method: "Cash",
+        note: "Part payment",
+        created_at: getFinancePreviewDate(0),
+        customer: "Ama Osei",
+      },
+      {
+        id: "preview-payment-2",
+        debt_id: "preview-debt-2",
+        amount: 80,
+        payment_method: "Mobile money",
+        note: null,
+        created_at: getFinancePreviewDate(2),
+        customer: "Kofi Mensah",
+      },
+    ],
+    [],
+  );
+  const { data, loading, error } = useFinanceQuery(load, previewData);
 
   return (
     <section className={`${cardClass} h-full`}>

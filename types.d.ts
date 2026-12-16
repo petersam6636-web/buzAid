@@ -51,7 +51,7 @@ type Relationship<
 };
 
 type Table<
-  Row,
+  Row extends Record<string, unknown>,
   RequiredInsertKeys extends keyof Row,
   Relationships extends unknown[] = []
 > = {
@@ -91,7 +91,7 @@ export type ReportStatus =
    Supabase table: business_debts
 ========================= */
 
-export interface BusinessDebtsRow {
+export type BusinessDebtsRow = {
   id: string;
   project_id: string;
   full_name: string;
@@ -105,14 +105,14 @@ export interface BusinessDebtsRow {
   created_at: string;
   updated_at: string;
   service_mode: string;
-}
+};
 
 /* =========================
    BUSINESS LEDGER
    Supabase table: business_ledger
 ========================= */
 
-export interface BusinessLedgerRow {
+export type BusinessLedgerRow = {
   id: string;
   project_id: string;
   user_id: string;
@@ -121,14 +121,14 @@ export interface BusinessLedgerRow {
   description: string | null;
   service_mode: string;
   created_at: string;
-}
+};
 
 /* =========================
    BUSINESS PROFILES
    Supabase table: project
 ========================= */
 
-export interface ProjectRow {
+export type ProjectRow = {
   id: string;
   user_id: string;
   business_name: string;
@@ -145,61 +145,61 @@ export interface ProjectRow {
   suburb: string | null;
   created_at: string | null;
   updated_at: string | null;
-}
+};
 
 /* =========================
    CONVERSATION MEMBERS
    Supabase table: conversation_members
 ========================= */
 
-export interface ConversationMembersRow {
+export type ConversationMembersRow = {
   id: string;
   conversation_id: string;
   user_id: string;
   project_id: string;
   created_at: string;
-}
+};
 
 /* =========================
    CONVERSATIONS
    Supabase table: conversations
 ========================= */
 
-export interface ConversationsRow {
+export type ConversationsRow = {
   id: string;
   created_at: string;
-}
+};
 
 /* =========================
    DEBT PAYMENTS
    Supabase table: debt_payments
 ========================= */
 
-export interface DebtPaymentsRow {
+export type DebtPaymentsRow = {
   id: string;
   debt_id: string;
   amount: number;
   payment_method: string | null;
   note: string | null;
   created_at: string;
-}
+};
 
 /* =========================
    KEEP LIVE
    Supabase table: keep_live
 ========================= */
 
-export interface KeepLiveRow {
+export type KeepLiveRow = {
   id: string;
   updated_at: string;
-}
+};
 
 /* =========================
    MESSAGES
    Supabase table: messages
 ========================= */
 
-export interface MessagesRow {
+export type MessagesRow = {
   id: string;
   conversation_id: string;
   sender_id: string;
@@ -207,14 +207,14 @@ export interface MessagesRow {
   is_read: boolean;
   attachments: Json | null;
   created_at: string;
-}
+};
 
 /* =========================
    REPORTS
    Supabase table: reports
 ========================= */
 
-export interface ReportsRow {
+export type ReportsRow = {
   id: string;
   user_id: string;
   project_id: string;
@@ -223,14 +223,14 @@ export interface ReportsRow {
   description: string | null;
   status: ReportStatus;
   created_at: string;
-}
+};
 
 /* =========================
    ROLES
    Supabase table: roles
 ========================= */
 
-export interface RolesRow {
+export type RolesRow = {
   id: string;
   user_id: string;
   role: UserRole;
@@ -239,26 +239,26 @@ export interface RolesRow {
   phone_number: string | null;
   created_at: string | null;
   updated_at: string | null;
-}
+};
 
 /* =========================
    SAVED BUSINESSES
    Supabase table: saved_businesses
 ========================= */
 
-export interface SavedBusinessesRow {
+export type SavedBusinessesRow = {
   id: string;
   user_id: string;
   project_id: string;
   created_at: string;
-}
+};
 
 /* =========================
    SERVICE QUEUES
    Supabase table: service_queues
 ========================= */
 
-export interface ServiceQueuesRow {
+export type ServiceQueuesRow = {
   id: string;
   user_id: string;
   name: string;
@@ -272,14 +272,14 @@ export interface ServiceQueuesRow {
   cancelled: boolean;
   cancelled_at: string | null;
   called_at: string | null;
-}
+};
 
 /* =========================
    SERVICE SUB
    Supabase table: service_sub
 ========================= */
 
-export interface ServiceSubRow {
+export type ServiceSubRow = {
   id: string;
   service_id: string;
   name: string;
@@ -287,14 +287,14 @@ export interface ServiceSubRow {
   price: number | null;
   created_at: string | null;
   updated_at: string | null;
-}
+};
 
 /* =========================
    SERVICES
    Supabase table: services
 ========================= */
 
-export interface ServicesRow {
+export type ServicesRow = {
   id: string;
   project_id: string;
   service_name: string;
@@ -303,7 +303,7 @@ export interface ServicesRow {
   price: number | null;
   created_at: string | null;
   updated_at: string | null;
-}
+};
 
 /* =========================================================
    DATABASE

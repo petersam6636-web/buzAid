@@ -4,7 +4,10 @@
 import { useState } from "react";
 import { HandCoins, Plus } from "lucide-react";
 
-import { FinanceRealtimeProvider } from "./FinanceRealtimeProvider";
+import {
+  FinanceRealtimeProvider,
+  useFinanceDashboardState,
+} from "./FinanceRealtimeProvider";
 
 import {
   DailyFinanceCard,
@@ -29,6 +32,7 @@ function DashboardContent({
 
   const [selectedDebt, setSelectedDebt] =
     useState<BusinessDebtsRow | null>(null);
+  const { previewMode, setPreviewMode } = useFinanceDashboardState();
 
   return (
     <>
@@ -43,37 +47,75 @@ function DashboardContent({
                 Financial overview
               </h1>
               <p className="mt-1.5 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-                Track today's sales, income and expenses, with your recent financial activity.
+                Track daily sales, income, expenses and recent financial activity.
               </p>
             </div>
 
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 pr-4 text-xs font-medium text-slate-600 shadow-sm dark:border-slate-800 dark:bg-[#101827] dark:text-slate-300">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
-              </span>
-              Live financial updates
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  previewMode ? "bg-blue-500" : "animate-pulse bg-green-500"
+                }`}
+              />
+              {previewMode ? "Sample preview" : "Live financial updates"}
             </div>
           </header>
 
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+              previewMode
+                ? "border-blue-200 bg-blue-50 dark:border-blue-500/25 dark:bg-blue-500/10"
+                : "border-emerald-200 bg-emerald-50 dark:border-emerald-500/25 dark:bg-emerald-500/10"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  previewMode ? "bg-blue-500" : "bg-emerald-500"
+                }`}
+              />
+              <div>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  {previewMode ? "Sample data preview" : "Live financial data"}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  {previewMode
+                    ? "Explore sample sales and transactions. Nothing here is saved."
+                    : "Showing your business records and realtime updates."}
+                </p>
+              </div>
+            </div>
             <button
               type="button"
-              onClick={() => setCapitalOpen(true)}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B1220]"
+              onClick={() => setPreviewMode((current) => !current)}
+              className="min-h-9 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <Plus size={15} />
-              Add capital
-            </button>
-            <button
-              type="button"
-              onClick={() => setDebtOpen(true)}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 text-xs font-semibold text-orange-700 shadow-sm transition hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-500/25 dark:bg-[#101827] dark:text-orange-300 dark:hover:bg-orange-500/10 dark:focus-visible:ring-offset-[#0B1220]"
-            >
-              <HandCoins size={15} />
-              Create debt
+              {previewMode ? "Switch to live data" : "View sample data"}
             </button>
           </div>
+
+          {!previewMode && (
+            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setCapitalOpen(true)}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B1220]"
+              >
+                <Plus size={15} />
+                Add capital
+              </button>
+              <button
+                type="button"
+                onClick={() => setDebtOpen(true)}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 text-xs font-semibold text-orange-700 shadow-sm transition hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-500/25 dark:bg-[#101827] dark:text-orange-300 dark:hover:bg-orange-500/10 dark:focus-visible:ring-offset-[#0B1220]"
+              >
+                <HandCoins size={15} />
+                Create debt
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12 xl:gap-6">
             <section
@@ -122,15 +164,17 @@ function DashboardContent({
 
       {/* DIALOGS */}
 
-      <FinanceActionDialogs
-        projectId={projectId}
-        capitalOpen={capitalOpen}
-        debtOpen={debtOpen}
-        selectedDebt={selectedDebt}
-        onCloseCapital={() => setCapitalOpen(false)}
-        onCloseDebt={() => setDebtOpen(false)}
-        onClosePayment={() => setSelectedDebt(null)}
-      />
+      {!previewMode && (
+        <FinanceActionDialogs
+          projectId={projectId}
+          capitalOpen={capitalOpen}
+          debtOpen={debtOpen}
+          selectedDebt={selectedDebt}
+          onCloseCapital={() => setCapitalOpen(false)}
+          onCloseDebt={() => setDebtOpen(false)}
+          onClosePayment={() => setSelectedDebt(null)}
+        />
+      )}
     </>
   );
 }

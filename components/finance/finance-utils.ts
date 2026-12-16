@@ -11,6 +11,54 @@ export type FinanceLedgerType =
   | "debt"
   | "capital";
 
+export function getFinancePreviewLedger(): BusinessLedgerRow[] {
+  const dayRecords: Array<{
+    daysAgo: number;
+    type: BusinessLedgerRow["type"];
+    amount: number;
+    description: string;
+  }> = [
+    { daysAgo: 0, type: "sale", amount: 720, description: "Walk-in sales" },
+    { daysAgo: 0, type: "income", amount: 95, description: "Product sales" },
+    { daysAgo: 0, type: "expense", amount: 230, description: "Daily supplies" },
+    { daysAgo: 1, type: "sale", amount: 460, description: "Service sales" },
+    { daysAgo: 1, type: "income", amount: 60, description: "Delivery income" },
+    { daysAgo: 1, type: "expense", amount: 175, description: "Transport" },
+    { daysAgo: 2, type: "sale", amount: 580, description: "Walk-in sales" },
+    { daysAgo: 2, type: "income", amount: 110, description: "Product sales" },
+    { daysAgo: 2, type: "expense", amount: 220, description: "Stock purchase" },
+    { daysAgo: 3, type: "sale", amount: 385, description: "Service sales" },
+    { daysAgo: 3, type: "income", amount: 45, description: "Delivery income" },
+    { daysAgo: 3, type: "expense", amount: 100, description: "Utilities" },
+    { daysAgo: 4, type: "sale", amount: 660, description: "Walk-in sales" },
+    { daysAgo: 4, type: "income", amount: 80, description: "Product sales" },
+    { daysAgo: 4, type: "expense", amount: 310, description: "Stock purchase" },
+    { daysAgo: 5, type: "sale", amount: 520, description: "Service sales" },
+    { daysAgo: 5, type: "income", amount: 50, description: "Delivery income" },
+    { daysAgo: 5, type: "expense", amount: 160, description: "Transport" },
+    { daysAgo: 6, type: "sale", amount: 440, description: "Walk-in sales" },
+    { daysAgo: 6, type: "income", amount: 130, description: "Product sales" },
+    { daysAgo: 6, type: "expense", amount: 140, description: "Utilities" },
+  ];
+
+  return dayRecords.map((record, index) => {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() - record.daysAgo);
+
+    return {
+      id: `preview-ledger-${index + 1}`,
+      project_id: "preview-project",
+      user_id: "preview-user",
+      type: record.type,
+      amount: record.amount,
+      description: record.description,
+      service_mode: "in_person",
+      created_at: date.toISOString(),
+    };
+  });
+}
+
 export function formatMoney(value: number) {
   return new Intl.NumberFormat("en-GH", {
     style: "currency",
