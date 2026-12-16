@@ -230,14 +230,18 @@ export function QueueWaitCard({
 }: {
   customers: QueueCustomerPreview[];
 }) {
-  const longestWaiting = customers.find(
-    (customer) => customer.status === "waiting",
-  );
+  const longestWaiting = customers
+    .filter((customer) => customer.status === "waiting")
+    .sort(
+      (left, right) =>
+        new Date(left.joinedAt).getTime() - new Date(right.joinedAt).getTime(),
+    )
+    .slice(0, 3);
 
   return (
     <DashboardCard
       title="Waiting longest"
-      description="Keep an eye on the earliest customer still waiting"
+      description="The first three customers still waiting"
       icon={<Clock3 size={19} />}
       action={
         <Link
@@ -249,30 +253,37 @@ export function QueueWaitCard({
         </Link>
       }
     >
-      {!longestWaiting ? (
+      {longestWaiting.length === 0 ? (
         <div className="flex min-h-[150px] items-center justify-center text-center text-xs text-slate-400">
           No customers are waiting right now.
         </div>
       ) : (
-        <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-900/60">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
-            <UserRound size={19} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-              {longestWaiting.customerName}
-            </p>
-            <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
-              {longestWaiting.queueCode} · {longestWaiting.serviceName}
-            </p>
-            <p className="mt-1 text-[10px] text-slate-400">
-              Joined{" "}
-              {new Date(longestWaiting.joinedAt).toLocaleTimeString("en-GH", {
-                hour: "numeric",
-                minute: "2-digit",
-              })}
-            </p>
-          </div>
+        <div className="space-y-2">
+          {longestWaiting.map((customer) => (
+            <div
+              key={customer.id}
+              className="flex min-w-0 items-center gap-2.5 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-900/60"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                <UserRound size={17} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                  {customer.customerName}
+                </p>
+                <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+                  {customer.queueCode} · {customer.serviceName}
+                </p>
+                <p className="mt-0.5 text-[9px] text-slate-400">
+                  Joined{" "}
+                  {new Date(customer.joinedAt).toLocaleTimeString("en-GH", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </DashboardCard>

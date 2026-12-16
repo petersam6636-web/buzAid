@@ -6,16 +6,16 @@ import { usePathname } from "next/navigation";
 import {
   Inbox,
   ListChecks,
-  Package,
   Settings,
   TrendingUp,
+  Wrench,
 } from "lucide-react";
 import { useUserWorkspace } from "@/components/UserWorkspaceProvider";
 
 const navigationItems = [
   { name: "Queue", href: "/user/queue", icon: ListChecks },
   { name: "Sales", href: "/user/sales", icon: TrendingUp },
-  { name: "Product", href: "/user/product", icon: Package },
+  { name: "Services", href: "/user/product", icon: Wrench },
   { name: "Inbox", href: "/user/inbox", icon: Inbox },
   { name: "Settings", href: "/user/settings", icon: Settings },
 ];
@@ -146,7 +146,7 @@ export default function UserNavigation() {
           })}
         </nav>
 
-        <section className="mt-auto pt-8" aria-label="Unread inbox messages">
+        <section className="mt-auto pt-4" aria-label="Unread inbox messages">
           <div className="rounded-2xl border border-white/20 bg-blue-700/80 p-3 shadow-inner shadow-blue-950/10">
             {inboxRealtimeError && (
               <p

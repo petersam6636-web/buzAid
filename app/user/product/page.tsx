@@ -1,5 +1,5 @@
 import SectionPlaceholder from "@/components/SectionPlaceholder";
 
 export default function UserProductPage() {
-  return <SectionPlaceholder title="Product" />;
+  return <SectionPlaceholder title="Services" />;
 }
