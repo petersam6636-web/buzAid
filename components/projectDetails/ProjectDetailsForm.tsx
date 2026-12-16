@@ -393,9 +393,9 @@ export default function ProjectDetailsForm({
 
   if (isCompleted) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F5F8FF] px-3 py-10 sm:px-6">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-3 py-10 dark:bg-[#0B1220] sm:px-6">
 
-        <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-xl shadow-slate-200/50">
+        <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
           <ProjectDetailsHeader />
 
@@ -416,9 +416,9 @@ export default function ProjectDetailsForm({
   // =====================================
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F5F8FF] px-3 py-10 sm:px-6">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-3 py-10 dark:bg-[#0B1220] sm:px-6">
 
-      <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-xl shadow-slate-200/50">
+      <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
         {/* OPTION E HEADER */}
         <ProjectDetailsHeader />
@@ -479,7 +479,7 @@ export default function ProjectDetailsForm({
           {stepError && (
             <p
               role="alert"
-              className="mx-auto mt-4 max-w-sm rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600"
+              className="mx-auto mt-4 max-w-sm rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300"
             >
               {stepError}
             </p>
@@ -488,14 +488,14 @@ export default function ProjectDetailsForm({
           {submitError && (
             <p
               role="alert"
-              className="mx-auto mt-4 max-w-sm rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600"
+              className="mx-auto mt-4 max-w-sm rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300"
             >
               {submitError}
             </p>
           )}
 
           {/* NAVIGATION */}
-          <div className="relative mx-auto mt-8 flex min-h-12 w-full max-w-sm items-center justify-center border-t border-slate-100 pt-6">
+          <div className="relative mx-auto mt-8 flex min-h-12 w-full max-w-sm items-center justify-center border-t border-slate-100 pt-6 dark:border-slate-700">
 
             {/* BACK */}
             {currentStep > 0 && (
@@ -503,7 +503,7 @@ export default function ProjectDetailsForm({
                 type="button"
                 onClick={handleBack}
                 disabled={isSubmitting}
-                className="absolute left-0 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 transition hover:text-blue-600 disabled:opacity-50"
+                className="absolute left-0 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 transition hover:text-blue-600 disabled:opacity-50 dark:text-slate-400"
               >
 
                 <ArrowLeft size={14} />

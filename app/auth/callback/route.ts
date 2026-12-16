@@ -74,12 +74,17 @@ export async function GET(request: Request) {
 
     const routes: Record<string, string> = {
       customer: "/home",
-      user: "/user",
+      user: `/user?id=${encodeURIComponent(user.id)}`,
       admin: "/admin",
     };
 
+    const registrationDestination =
+      roleData?.role === "customer" &&
+      url.searchParams.get("next") === "/settings/register"
+        ? "/settings/register"
+        : null;
     const destination =
-      routes[roleData?.role] || "/customer";
+      registrationDestination ?? routes[roleData?.role] ?? "/customer";
 
     return NextResponse.redirect(
       new URL(destination, url.origin)

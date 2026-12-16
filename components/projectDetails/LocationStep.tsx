@@ -27,7 +27,7 @@ interface Props {
 }
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-50";
+  "h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-blue-500/20";
 
 export default function LocationStep({
   data,
@@ -40,11 +40,11 @@ export default function LocationStep({
     <div className="space-y-6">
 
       {/* Location detection */}
-      <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+      <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 dark:border-blue-500/20 dark:bg-blue-500/5">
 
         <div className="flex items-center gap-3">
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-blue-600">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-blue-600 dark:bg-slate-800 dark:text-blue-300">
 
             {status === "loading" ? (
               <LoaderCircle
@@ -61,7 +61,7 @@ export default function LocationStep({
 
           <div className="min-w-0 flex-1">
 
-            <h3 className="text-xs font-bold text-slate-800">
+            <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">
               {status === "success"
                 ? "Location Detected"
                 : status === "loading"
@@ -69,7 +69,7 @@ export default function LocationStep({
                   : "Find Your Location"}
             </h3>
 
-            <p className="mt-1 text-[10px] leading-4 text-slate-500">
+            <p className="mt-1 text-[10px] leading-4 text-slate-500 dark:text-slate-400">
               Automatically fill your country and city using your device location.
             </p>
 
@@ -103,10 +103,10 @@ export default function LocationStep({
             role="status"
             className={`mt-3 rounded-lg p-3 text-[10px] leading-5 ${
               status === "error"
-                ? "bg-red-50 text-red-600"
+                ? "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300"
                 : status === "partial"
-                  ? "bg-amber-50 text-amber-700"
-                  : "bg-white text-slate-600"
+                  ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
+                  : "bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300"
             }`}
           >
             {message}
@@ -120,7 +120,7 @@ export default function LocationStep({
 
         <label
           htmlFor="project_country"
-          className="mb-2 block text-[11px] font-semibold text-slate-800"
+          className="mb-2 block text-[11px] font-semibold text-slate-800 dark:text-slate-200"
         >
           Country
         </label>
@@ -144,7 +144,7 @@ export default function LocationStep({
 
         <label
           htmlFor="project_city"
-          className="mb-2 block text-[11px] font-semibold text-slate-800"
+          className="mb-2 block text-[11px] font-semibold text-slate-800 dark:text-slate-200"
         >
           City
         </label>

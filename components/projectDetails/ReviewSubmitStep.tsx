@@ -15,13 +15,13 @@ function ReviewRow({
   value: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-slate-100 py-3">
+    <div className="flex items-start justify-between gap-4 border-b border-slate-100 py-3 dark:border-slate-700">
 
       <span className="shrink-0 text-[10px] font-medium text-slate-400">
         {label}
       </span>
 
-      <span className="break-words text-right text-[11px] font-semibold text-slate-700">
+      <span className="break-words text-right text-[11px] font-semibold text-slate-700 dark:text-slate-200">
         {value || "Not provided"}
       </span>
 
@@ -40,9 +40,9 @@ export default function ReviewSubmitStep({
     <div className="space-y-5">
 
       {/* Business information */}
-      <section className="rounded-xl border border-slate-100 p-4">
+      <section className="rounded-xl border border-slate-100 p-4 dark:border-slate-700">
 
-        <h3 className="mb-2 text-xs font-bold text-slate-800">
+        <h3 className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-200">
           Business Information
         </h3>
 
@@ -64,9 +64,9 @@ export default function ReviewSubmitStep({
       </section>
 
       {/* Location */}
-      <section className="rounded-xl border border-slate-100 p-4">
+      <section className="rounded-xl border border-slate-100 p-4 dark:border-slate-700">
 
-        <h3 className="mb-2 text-xs font-bold text-slate-800">
+        <h3 className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-200">
           Business Location
         </h3>
 
@@ -98,9 +98,9 @@ export default function ReviewSubmitStep({
       </section>
 
       {/* Working hours */}
-      <section className="rounded-xl border border-slate-100 p-4">
+      <section className="rounded-xl border border-slate-100 p-4 dark:border-slate-700">
 
-        <h3 className="mb-2 text-xs font-bold text-slate-800">
+        <h3 className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-200">
           Working Hours
         </h3>
 

@@ -21,10 +21,37 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  function redirectUser(role: Role) {
+  function getRegistrationDestination() {
+    if (
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("next") ===
+        "/settings/register"
+    ) {
+      return "/settings/register";
+    }
+
+    return null;
+  }
+
+  function getAuthCallbackUrl() {
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    const destination = getRegistrationDestination();
+    if (destination) {
+      callbackUrl.searchParams.set("next", destination);
+    }
+    return callbackUrl.toString();
+  }
+
+  function redirectUser(role: Role, userId?: string) {
+    const registrationDestination = getRegistrationDestination();
+    if (role === "customer" && registrationDestination) {
+      router.replace(registrationDestination);
+      return;
+    }
+
     const routes: Record<Role, string> = {
       customer: "/",
-      user: "/user",
+      user: userId ? `/user?id=${encodeURIComponent(userId)}` : "/user",
       admin: "/admin",
     };
 
@@ -40,7 +67,7 @@ export default function RegisterPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: getAuthCallbackUrl(),
         },
       });
 
@@ -83,14 +110,14 @@ export default function RegisterPage() {
 
         if (roleError) throw roleError;
 
-        redirectUser(roleData.role as Role);
+        redirectUser(roleData.role as Role, data.user.id);
       } else {
         const { data, error } =
           await supabase.auth.signUp({
             email,
             password,
             options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback`,
+              emailRedirectTo: getAuthCallbackUrl(),
             },
           });
 
@@ -102,8 +129,10 @@ export default function RegisterPage() {
           setMessage(
             "Account created! Please check your email to confirm your account."
           );
+        } else if (data.user) {
+          redirectUser("customer", data.user.id);
         } else {
-          redirectUser("customer");
+          throw new Error("The new account could not be identified.");
         }
       }
     } catch (err) {

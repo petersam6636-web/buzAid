@@ -27,7 +27,7 @@ export default function ProjectDetailsProgress({
 
         <div className="flex items-center gap-2">
 
-          <div className="h-[4px] w-12 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-[4px] w-12 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
 
             <div
               className="h-full rounded-full bg-blue-600 transition-all duration-500"
@@ -49,11 +49,11 @@ export default function ProjectDetailsProgress({
       {/* Centered heading */}
       <div className="mt-4 text-center">
 
-        <h2 className="text-xl font-bold tracking-tight text-slate-900">
+        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
           {step.title}
         </h2>
 
-        <p className="mt-2 text-xs leading-5 text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
           {step.description}
         </p>
 
