@@ -16,12 +16,19 @@ import PopularServicesChart from "./PopularServicesChart";
 import SavedBusinessesCard from "./SavedBusinessCard";
 import MessagesCard from "./MessagesCard";
 import CustomerActivityCard from "./CustomerActivityCard";
+import {
+  DailyOperationsCard,
+  QueueWaitCard,
+  SalesSnapshotCard,
+} from "./BusinessOwnerCards";
 
 import type { CustomerDashboardProps } from "./types";
 
 export default function CustomerDashboard({
   profile,
   inboxHref,
+  isBusinessOwner,
+  businessName,
   activeQueues,
   completedQueues,
   queueCustomers,
@@ -35,6 +42,8 @@ export default function CustomerDashboard({
   messages,
   unreadMessages,
   recentActivity,
+  businessOperations,
+  businessSales,
 }: CustomerDashboardProps) {
   const firstName = profile.name.trim().split(/\s+/)[0] || "Customer";
 
@@ -47,7 +56,7 @@ export default function CustomerDashboard({
           <div className="min-w-0">
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
               <Sparkles size={12} />
-              CUSTOMER DASHBOARD
+              {isBusinessOwner ? "BUSINESS DASHBOARD" : "CUSTOMER DASHBOARD"}
             </div>
 
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
@@ -55,7 +64,9 @@ export default function CustomerDashboard({
             </h1>
 
             <p className="mt-1.5 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-              Manage your queues, discover businesses and stay connected with Buz|Aid.
+              {isBusinessOwner
+                ? `Here’s how ${businessName || "your business"} is running today.`
+                : "Manage your queues, discover businesses and stay connected with Buz|Aid."}
             </p>
           </div>
 
@@ -82,7 +93,7 @@ export default function CustomerDashboard({
               </p>
 
               <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                Customer account
+                {isBusinessOwner ? "Business owner" : "Customer account"}
               </p>
             </div>
 
@@ -126,32 +137,46 @@ export default function CustomerDashboard({
           </div>
 
           {/* 06. DISCOVER BUSINESSES */}
-          <div className="min-w-0 md:col-span-2 md:order-7 xl:order-none xl:col-span-6">
-            <DiscoverBusinessesCard businesses={businesses} />
-          </div>
+          {!isBusinessOwner && (
+            <div className="min-w-0 md:col-span-2 md:order-7 xl:order-none xl:col-span-6">
+              <DiscoverBusinessesCard businesses={businesses} />
+            </div>
+          )}
 
           {/* 07. POPULAR SERVICES */}
-          <div className="min-w-0 md:col-span-2 md:order-8 xl:order-none xl:col-span-6">
+          <div className={`min-w-0 md:col-span-2 md:order-8 xl:order-none ${isBusinessOwner ? "xl:col-span-12" : "xl:col-span-6"}`}>
             <PopularServicesChart data={popularServices} />
           </div>
 
-          {/* 08. SAVED BUSINESSES */}
+          {/* 08. TODAY'S OPERATIONS */}
           <div className="min-w-0 md:order-9 xl:order-none xl:col-span-4">
-            <SavedBusinessesCard businesses={savedBusinesses} />
+            {isBusinessOwner ? (
+              <DailyOperationsCard summary={businessOperations} />
+            ) : (
+              <SavedBusinessesCard businesses={savedBusinesses} />
+            )}
           </div>
 
-          {/* 09. MESSAGES */}
+          {/* 09. SALES */}
           <div className="min-w-0 md:order-10 xl:order-none xl:col-span-4">
-            <MessagesCard
-              messages={messages}
-              unreadCount={unreadMessages}
-              inboxHref={inboxHref}
-            />
+            {isBusinessOwner ? (
+              <SalesSnapshotCard summary={businessSales} />
+            ) : (
+              <MessagesCard
+                messages={messages}
+                unreadCount={unreadMessages}
+                inboxHref={inboxHref}
+              />
+            )}
           </div>
 
-          {/* 10. CUSTOMER ACTIVITY */}
+          {/* 10. SERVICE DEMAND / CUSTOMER ACTIVITY */}
           <div className="min-w-0 md:order-6 xl:order-none xl:col-span-4">
-            <CustomerActivityCard activities={recentActivity} />
+            {isBusinessOwner ? (
+              <QueueWaitCard customers={queueCustomers} />
+            ) : (
+              <CustomerActivityCard activities={recentActivity} />
+            )}
           </div>
 
         </div>

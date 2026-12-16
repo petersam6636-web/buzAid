@@ -71,9 +71,7 @@ export default function QueueStatusChart({ counts }: Props) {
         center: ["50%", "50%"],
         avoidLabelOverlap: true,
         itemStyle: {
-          borderColor: "#FFFFFF",
-          borderWidth: 3,
-          borderRadius: 8,
+          borderWidth: 0,
         },
 
         label: {

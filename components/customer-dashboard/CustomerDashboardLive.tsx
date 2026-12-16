@@ -6,11 +6,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useUserWorkspace } from "@/components/UserWorkspaceProvider";
 import type {
+  BusinessLedger,
   BusinessProfile,
   Service,
   ServiceQueue,
 } from "@/types";
 import type {
+  BusinessOperationsSummary,
+  BusinessSalesSummary,
   CustomerActivityItem,
   CustomerDashboardProps,
   MessagePreview,
@@ -52,6 +55,7 @@ type BusinessRow = Pick<
   | "village"
   | "suburb"
 >;
+type LedgerRow = Pick<BusinessLedger, "type" | "amount" | "created_at">;
 type ServiceRow = Pick<Service, "id" | "project_id" | "service_name">;
 type QueueState = QueueCardData["status"];
 
@@ -149,43 +153,83 @@ async function loadDashboardData(
   supabase: ReturnType<typeof createClient>,
   userId: string,
   metadata: Record<string, unknown>,
+  projectId: string | null,
 ): Promise<DashboardData> {
+  const savedBusinessesRequest = projectId
+    ? Promise.resolve({ data: [], error: null })
+    : supabase
+        .from("saved_businesses")
+        .select("project_id")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+  const membershipsRequest = projectId
+    ? Promise.resolve({ data: [], error: null })
+    : supabase
+        .from("conversation_members")
+        .select("conversation_id")
+        .eq("user_id", userId)
+        .limit(100);
+  const discoveredBusinessesRequest = projectId
+    ? Promise.resolve({ data: [], error: null })
+    : supabase
+        .from("projects")
+        .select(
+          "id, business_name, category, country, city, town, village, suburb",
+        )
+        .order("created_at", { ascending: false })
+        .limit(8);
+  const today = new Date();
+  const todayStart = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const tomorrowStart = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() + 1,
+  );
+  const ledgerRequest = projectId
+    ? supabase
+        .from("business_ledger")
+        .select("type, amount, created_at")
+        .eq("project_id", projectId)
+        .gte("created_at", todayStart.toISOString())
+        .lt("created_at", tomorrowStart.toISOString())
+    : Promise.resolve({ data: [], error: null });
+  const queuesRequest = projectId
+    ? supabase
+        .from("service_queues")
+        .select(
+          "id, user_id, name, project_id, service_id, queue_code, served, served_at, created_at, cancelled, cancelled_at, called_at",
+        )
+        .eq("project_id", projectId)
+        .order("created_at", { ascending: false })
+    : supabase
+        .from("service_queues")
+        .select(
+          "id, user_id, name, project_id, service_id, queue_code, served, served_at, created_at, cancelled, cancelled_at, called_at",
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
   const [
     roleResult,
     queueResult,
     savedResult,
     membershipResult,
     discoveredResult,
+    ledgerResult,
   ] = await Promise.all([
     supabase
       .from("roles")
       .select("user_name, photo")
       .eq("user_id", userId)
       .maybeSingle(),
-    supabase
-      .from("service_queues")
-      .select(
-        "id, user_id, name, project_id, service_id, queue_code, served, served_at, created_at, cancelled, cancelled_at, called_at",
-      )
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("saved_businesses")
-      .select("project_id")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("conversation_members")
-      .select("conversation_id")
-      .eq("user_id", userId)
-      .limit(100),
-    supabase
-      .from("business_profiles")
-      .select(
-        "id, business_name, category, country, city, town, village, suburb",
-      )
-      .order("created_at", { ascending: false })
-      .limit(8),
+    queuesRequest,
+    savedBusinessesRequest,
+    membershipsRequest,
+    discoveredBusinessesRequest,
+    ledgerRequest,
   ]);
 
   if (roleResult.error) throw roleResult.error;
@@ -193,6 +237,7 @@ async function loadDashboardData(
   if (savedResult.error) throw savedResult.error;
   if (membershipResult.error) throw membershipResult.error;
   if (discoveredResult.error) throw discoveredResult.error;
+  if (ledgerResult.error) throw ledgerResult.error;
 
   const queues = (queueResult.data ?? []) as QueueRow[];
   const savedBusinessIds = [
@@ -204,6 +249,7 @@ async function loadDashboardData(
   ];
   const businessIds = [
     ...new Set([
+      ...(projectId ? [projectId] : []),
       ...discoveredBusinesses.map((business) => business.id),
       ...savedBusinessIds,
       ...queues.map((queue) => queue.project_id),
@@ -213,7 +259,7 @@ async function loadDashboardData(
   const [businessResult, serviceResult, messageResult] = await Promise.all([
     businessIds.length
       ? supabase
-          .from("business_profiles")
+          .from("projects")
           .select(
             "id, business_name, category, country, city, town, village, suburb",
           )
@@ -264,6 +310,41 @@ async function loadDashboardData(
       serviceCounts.set(serviceName, (serviceCounts.get(serviceName) ?? 0) + 1);
     }
   }
+
+  const todayKey = getLocalDateKey(today);
+  const businessOperations: BusinessOperationsSummary = {
+    queuesToday: queues.filter(
+      (queue) => getLocalDateKey(new Date(queue.created_at)) === todayKey,
+    ).length,
+    servedToday: queues.filter(
+      (queue) =>
+        queue.served_at &&
+        getLocalDateKey(new Date(queue.served_at)) === todayKey,
+    ).length,
+    waiting: queueStatus.waiting,
+    called: queueStatus.called,
+  };
+  const ledgerRows = (ledgerResult.data ?? []) as LedgerRow[];
+  const businessSales: BusinessSalesSummary = {
+    salesToday: ledgerRows.reduce(
+      (total, row) =>
+        row.type === "sale" || row.type === "income"
+          ? total + Number(row.amount)
+          : total,
+      0,
+    ),
+    expensesToday: ledgerRows.reduce(
+      (total, row) =>
+        row.type === "expense" ? total + Number(row.amount) : total,
+      0,
+    ),
+    transactionCount: ledgerRows.filter(
+      (row) =>
+        row.type === "sale" ||
+        row.type === "income" ||
+        row.type === "expense",
+    ).length,
+  };
 
   const latestActiveQueue = [...queues]
     .filter((queue) => activeQueueIds.has(queue.id))
@@ -380,6 +461,10 @@ async function loadDashboardData(
       name: profileName,
       photo: roleResult.data?.photo ?? null,
     },
+    isBusinessOwner: Boolean(projectId),
+    businessName: projectId
+      ? businessById.get(projectId)?.business_name ?? null
+      : null,
     currentQueue,
     activeQueues: queueStatus.waiting + queueStatus.called,
     completedQueues: queueStatus.served,
@@ -395,6 +480,8 @@ async function loadDashboardData(
     messages,
     unreadMessages,
     recentActivity,
+    businessOperations,
+    businessSales,
   };
 }
 
@@ -508,15 +595,10 @@ function getDashboardPreview(): DashboardData {
     ],
     activeQueues: 8,
     completedQueues: 18,
-    queueActivity: [
-      { label: "Mon", queues: 2 },
-      { label: "Tue", queues: 4 },
-      { label: "Wed", queues: 3 },
-      { label: "Thu", queues: 6 },
-      { label: "Fri", queues: 5 },
-      { label: "Sat", queues: 8 },
-      { label: "Sun", queues: 4 },
-    ],
+    queueActivity: makeQueueActivity([]).map((point, index) => ({
+      ...point,
+      queues: [2, 4, 3, 6, 5, 8, 4][index],
+    })),
     queueStatus: {
       waiting: 6,
       called: 2,
@@ -623,6 +705,19 @@ function getDashboardPreview(): DashboardData {
       },
     ],
     unreadMessages: 3,
+    isBusinessOwner: false,
+    businessName: null,
+    businessOperations: {
+      queuesToday: 8,
+      servedToday: 4,
+      waiting: 6,
+      called: 2,
+    },
+    businessSales: {
+      salesToday: 0,
+      expensesToday: 0,
+      transactionCount: 0,
+    },
     recentActivity: [
       {
         id: "preview-activity-1",
@@ -666,7 +761,9 @@ function getDashboardPreview(): DashboardData {
 export default function CustomerDashboardLive() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
+  const isBusinessDashboard = pathname.startsWith("/user/");
   const {
+    project,
     people,
     customers,
     services,
@@ -731,8 +828,8 @@ export default function CustomerDashboardLive() {
     const previewRequested =
       !liveRequested &&
       (searchParams.get("preview") === "1" ||
-        pathname === "/user/queue" ||
-        process.env.NODE_ENV === "development");
+        (process.env.NODE_ENV === "development" &&
+          pathname !== "/user/queue"));
 
     if (previewRequested) {
       const previewTimer = window.setTimeout(() => {
@@ -783,7 +880,18 @@ export default function CustomerDashboardLive() {
       setSignedIn(true);
       const metadata =
         user.user_metadata as Record<string, unknown>;
-      const result = await loadDashboardData(supabase, user.id, metadata);
+      const business = isBusinessDashboard ? await loadProject() : null;
+      if (isBusinessDashboard && !business) {
+        throw new Error(
+          project.error ?? "Your business profile could not be found.",
+        );
+      }
+      const result = await loadDashboardData(
+        supabase,
+        user.id,
+        metadata,
+        business?.id ?? null,
+      );
       if (active) {
         setDashboard(result);
         setPreviewMode(false);
@@ -797,20 +905,20 @@ export default function CustomerDashboardLive() {
       try {
         const userId = await load();
         if (!userId || !active) return;
-        const business =
-          pathname === "/user/queue" ? await loadProject() : null;
+        const business = isBusinessDashboard ? await loadProject() : null;
         const refreshQueue = () => {
           if (business) {
             void Promise.all([
               loadPeople(true),
               loadCustomers(true),
             ]);
+            scheduleRefresh();
           } else {
             scheduleRefresh();
           }
         };
 
-        channel = supabase
+        let queueChannel = supabase
           .channel(`customer-dashboard-${userId}`)
           .on(
             "postgres_changes",
@@ -823,13 +931,25 @@ export default function CustomerDashboardLive() {
                 : `user_id=eq.${userId}`,
             },
             refreshQueue,
-          )
-          .subscribe((status) => {
+          );
+        if (business) {
+          queueChannel = queueChannel.on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "business_ledger",
+              filter: `project_id=eq.${business.id}`,
+            },
+            scheduleRefresh,
+          );
+        }
+        channel = queueChannel.subscribe((status) => {
             if (!active) return;
             setLive(status === "SUBSCRIBED");
             if (status === "SUBSCRIBED") {
               setRealtimeError(null);
-              if (business) {
+              if (isBusinessDashboard && business) {
                 void Promise.all([
                   loadPeople(true),
                   loadCustomers(true),
@@ -872,6 +992,8 @@ export default function CustomerDashboardLive() {
     loadProject,
     loadServices,
     pathname,
+    project.error,
+    isBusinessDashboard,
     search,
   ]);
 
@@ -896,8 +1018,9 @@ export default function CustomerDashboardLive() {
           Sign in to view your dashboard
         </h1>
         <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
-          Your queues, saved businesses and messages are available after you
-          sign in.
+          {isBusinessDashboard
+            ? "Sign in to manage your business queue and daily activity."
+            : "Your queues, saved businesses and messages are available after you sign in."}
         </p>
         <Link
           href="/"

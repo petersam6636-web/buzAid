@@ -147,7 +147,7 @@ export function UserWorkspaceProvider({
     const request = (async () => {
       try {
         const { data, error } = await getClient()
-          .from("business_profiles")
+          .from("projects")
           .select("id, user_id, business_name, category")
           .eq("user_id", userId)
           .maybeSingle();

@@ -81,9 +81,24 @@ export type CustomerActivityItem = {
   status?: "success" | "pending" | "cancelled" | "info";
 };
 
+export type BusinessOperationsSummary = {
+  queuesToday: number;
+  servedToday: number;
+  waiting: number;
+  called: number;
+};
+
+export type BusinessSalesSummary = {
+  salesToday: number;
+  expensesToday: number;
+  transactionCount: number;
+};
+
 export type CustomerDashboardProps = {
   profile: CustomerProfile;
   inboxHref: string;
+  isBusinessOwner: boolean;
+  businessName: string | null;
 
   currentQueue: QueueCardData | null;
 
@@ -105,4 +120,6 @@ export type CustomerDashboardProps = {
   unreadMessages: number;
 
   recentActivity: CustomerActivityItem[];
+  businessOperations: BusinessOperationsSummary;
+  businessSales: BusinessSalesSummary;
 };
