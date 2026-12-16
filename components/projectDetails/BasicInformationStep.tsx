@@ -1,6 +1,6 @@
 "use client";
 
-import {
+import type {
   BasicInformationField,
   ProjectDetailsFormData,
 } from "./projectDetails.types";

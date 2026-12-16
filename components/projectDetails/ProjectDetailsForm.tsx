@@ -21,7 +21,7 @@ import WorkingHoursStep from "./WorkingHoursStep";
 import ReviewSubmitStep from "./ReviewSubmitStep";
 import ProjectSuccess from "./ProjectSuccess";
 
-import {
+import type {
   BasicInformationField,
   DetailsField,
   LocationField,

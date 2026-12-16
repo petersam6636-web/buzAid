@@ -1,7 +1,5 @@
-import {
-  PROJECT_DAYS,
-  ProjectDetailsFormData,
-} from "./projectDetails.types";
+import { PROJECT_DAYS } from "./projectDetails.types";
+import type { ProjectDetailsFormData } from "./projectDetails.types";
 
 interface Props {
   data: ProjectDetailsFormData;

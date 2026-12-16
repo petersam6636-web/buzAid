@@ -7,7 +7,7 @@ import {
   MapPin,
 } from "lucide-react";
 
-import {
+import type {
   LocationField,
   LocationStatus,
   ProjectDetailsFormData,
