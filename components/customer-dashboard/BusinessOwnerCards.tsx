@@ -77,7 +77,9 @@ export function SalesSnapshotCard({
         {formatAmount(summary.salesToday)}
       </p>
       <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-        {summary.transactionCount} {summary.transactionCount === 1 ? "transaction" : "transactions"} recorded
+        {summary.transactionCount}{" "}
+        {summary.transactionCount === 1 ? "transaction" : "transactions"}{" "}
+        recorded
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Metric label="Expenses" value={formatAmount(summary.expensesToday)} />
@@ -93,7 +95,9 @@ export function QueueWaitCard({
 }: {
   customers: QueueCustomerPreview[];
 }) {
-  const longestWaiting = customers.find((customer) => customer.status === "waiting");
+  const longestWaiting = customers.find(
+    (customer) => customer.status === "waiting",
+  );
 
   return (
     <DashboardCard

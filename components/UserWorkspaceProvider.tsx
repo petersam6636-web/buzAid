@@ -73,6 +73,7 @@ type UserWorkspaceContextValue = {
   loadCustomers: (force?: boolean) => Promise<void>;
   loadInbox: () => Promise<void>;
   loadProject: () => Promise<UserProject | null>;
+  getProjectError: () => string | null;
 };
 
 const UserWorkspaceContext =
@@ -138,6 +139,7 @@ export function UserWorkspaceProvider({
     if (!clientRef.current) clientRef.current = createClient();
     return clientRef.current;
   }, []);
+  const getProjectError = useCallback(() => projectErrorRef.current, []);
 
   const loadProject = useCallback(async () => {
     if (projectLoadedRef.current) return projectRef.current;
@@ -147,7 +149,7 @@ export function UserWorkspaceProvider({
     const request = (async () => {
       try {
         const { data, error } = await getClient()
-          .from("projects")
+          .from("project")
           .select("id, user_id, business_name, category")
           .eq("user_id", userId)
           .maybeSingle();
@@ -423,6 +425,7 @@ export function UserWorkspaceProvider({
         loadCustomers,
         loadInbox,
         loadProject,
+        getProjectError,
       }}
     >
       {children}

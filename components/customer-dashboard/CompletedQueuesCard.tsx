@@ -10,9 +10,13 @@ import DashboardCard from "./DashboardCard";
 
 type Props = {
   count: number;
+  isBusinessOwner?: boolean;
 };
 
-export default function CompletedQueuesCard({ count }: Props) {
+export default function CompletedQueuesCard({
+  count,
+  isBusinessOwner = false,
+}: Props) {
   return (
     <DashboardCard
       title="Completed queues"
@@ -37,12 +41,13 @@ export default function CompletedQueuesCard({ count }: Props) {
         </div>
 
         <Link
-          href="/my-queues?status=served"
+          href={isBusinessOwner ? "/user/queue" : "/my-queues?status=served"}
+          aria-label={isBusinessOwner ? "Return to the business queue" : undefined}
           className="mt-5 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
         >
           <span className="flex items-center gap-2">
             <History size={15} />
-            View history
+            {isBusinessOwner ? "Queue overview" : "View history"}
           </span>
 
           <ArrowUpRight size={16} />

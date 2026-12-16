@@ -110,7 +110,7 @@ export default function PopularServicesChart({ data }: Props) {
   return (
     <DashboardCard
       title="Popular services"
-      description="Services you use most frequently"
+      description="Services with the most queue activity"
       icon={<BarChart3 size={19} />}
     >
       {sorted.length === 0 ? (

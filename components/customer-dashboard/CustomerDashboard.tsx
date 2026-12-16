@@ -118,12 +118,18 @@ export default function CustomerDashboard({
 
           {/* 02. ACTIVE QUEUES */}
           <div className="min-w-0 md:order-2 xl:order-none xl:col-span-6">
-            <ActiveQueuesCard count={activeQueues} />
+            <ActiveQueuesCard
+              count={activeQueues}
+              isBusinessOwner={isBusinessOwner}
+            />
           </div>
 
           {/* 03. COMPLETED QUEUES */}
           <div className="min-w-0 md:order-3 xl:order-none xl:col-span-6">
-            <CompletedQueuesCard count={completedQueues} />
+            <CompletedQueuesCard
+              count={completedQueues}
+              isBusinessOwner={isBusinessOwner}
+            />
           </div>
 
           {/* 04. QUEUE ACTIVITY */}
@@ -144,7 +150,11 @@ export default function CustomerDashboard({
           )}
 
           {/* 07. POPULAR SERVICES */}
-          <div className={`min-w-0 md:col-span-2 md:order-8 xl:order-none ${isBusinessOwner ? "xl:col-span-12" : "xl:col-span-6"}`}>
+          <div
+            className={`min-w-0 md:col-span-2 md:order-8 xl:order-none ${
+              isBusinessOwner ? "xl:col-span-12" : "xl:col-span-6"
+            }`}
+          >
             <PopularServicesChart data={popularServices} />
           </div>
 

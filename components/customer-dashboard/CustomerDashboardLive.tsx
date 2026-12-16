@@ -172,7 +172,7 @@ async function loadDashboardData(
   const discoveredBusinessesRequest = projectId
     ? Promise.resolve({ data: [], error: null })
     : supabase
-        .from("projects")
+        .from("project")
         .select(
           "id, business_name, category, country, city, town, village, suburb",
         )
@@ -259,7 +259,7 @@ async function loadDashboardData(
   const [businessResult, serviceResult, messageResult] = await Promise.all([
     businessIds.length
       ? supabase
-          .from("projects")
+          .from("project")
           .select(
             "id, business_name, category, country, city, town, village, suburb",
           )
@@ -485,7 +485,7 @@ async function loadDashboardData(
   };
 }
 
-function getDashboardPreview(): DashboardData {
+function getDashboardPreview(isBusinessOwner = false): DashboardData {
   const now = Date.now();
   const minutesAgo = (minutes: number) =>
     new Date(now - minutes * 60_000).toISOString();
@@ -705,8 +705,8 @@ function getDashboardPreview(): DashboardData {
       },
     ],
     unreadMessages: 3,
-    isBusinessOwner: false,
-    businessName: null,
+    isBusinessOwner,
+    businessName: isBusinessOwner ? "Northside Studio" : null,
     businessOperations: {
       queuesToday: 8,
       servedToday: 4,
@@ -771,6 +771,7 @@ export default function CustomerDashboardLive() {
     loadCustomers,
     loadServices,
     loadProject,
+    getProjectError,
   } = useUserWorkspace();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -834,7 +835,7 @@ export default function CustomerDashboardLive() {
     if (previewRequested) {
       const previewTimer = window.setTimeout(() => {
         if (!active) return;
-        setDashboard(getDashboardPreview());
+        setDashboard(getDashboardPreview(isBusinessDashboard));
         setSignedIn(true);
         setPreviewMode(true);
         setLoading(false);
@@ -883,7 +884,9 @@ export default function CustomerDashboardLive() {
       const business = isBusinessDashboard ? await loadProject() : null;
       if (isBusinessDashboard && !business) {
         throw new Error(
-          project.error ?? "Your business profile could not be found.",
+          getProjectError() ??
+            project.error ??
+            "Your business project could not be found.",
         );
       }
       const result = await loadDashboardData(
@@ -945,32 +948,34 @@ export default function CustomerDashboardLive() {
           );
         }
         channel = queueChannel.subscribe((status) => {
-            if (!active) return;
-            setLive(status === "SUBSCRIBED");
-            if (status === "SUBSCRIBED") {
-              setRealtimeError(null);
-              if (isBusinessDashboard && business) {
-                void Promise.all([
-                  loadPeople(true),
-                  loadCustomers(true),
-                ]);
-              } else {
-                scheduleRefresh();
-              }
-            } else if (
-              status === "CHANNEL_ERROR" ||
-              status === "TIMED_OUT" ||
-              status === "CLOSED"
-            ) {
-              setRealtimeError("Live queue updates are unavailable right now.");
+          if (!active) return;
+          setLive(status === "SUBSCRIBED");
+          if (status === "SUBSCRIBED") {
+            setRealtimeError(null);
+            if (isBusinessDashboard && business) {
+              void Promise.all([
+                loadPeople(true),
+                loadCustomers(true),
+              ]);
+            } else {
+              scheduleRefresh();
             }
-          });
+          } else if (
+            status === "CHANNEL_ERROR" ||
+            status === "TIMED_OUT" ||
+            status === "CLOSED"
+          ) {
+            setRealtimeError("Live queue updates are unavailable right now.");
+          }
+        });
       } catch (loadError) {
         if (active) {
           setError(
             getErrorMessage(
               loadError,
-              "Unable to load your customer dashboard.",
+              isBusinessDashboard
+                ? "Unable to load your business dashboard."
+                : "Unable to load your customer dashboard.",
             ),
           );
           setLoading(false);
@@ -991,9 +996,10 @@ export default function CustomerDashboardLive() {
     loadPeople,
     loadProject,
     loadServices,
+    getProjectError,
     pathname,
-    project.error,
     isBusinessDashboard,
+    project.error,
     search,
   ]);
 

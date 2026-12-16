@@ -6,7 +6,7 @@
    Actual Supabase tables:
    business_debts
    business_ledger
-   projects
+   project
    conversation_members
    conversations
    debt_payments
@@ -124,10 +124,10 @@ export interface BusinessLedgerRow {
 
 /* =========================
    BUSINESS PROFILES
-   Supabase table: projects
+   Supabase table: project
 ========================= */
 
-export interface Projects {
+export interface ProjectRow {
   id: string;
   user_id: string;
   business_name: string;
@@ -319,7 +319,7 @@ export type Database = {
           Relationship<
             "business_debts_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >
         ]
@@ -333,7 +333,7 @@ export type Database = {
           Relationship<
             "business_ledger_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >,
           Relationship<
@@ -346,8 +346,8 @@ export type Database = {
       >;
 
       /* BUSINESS PROFILES */
-      projects: Table<
-        Projects,
+      project: Table<
+        ProjectRow,
         "user_id" | "business_name" | "category",
         [
           Relationship<
@@ -374,7 +374,7 @@ export type Database = {
           Relationship<
             "conversation_members_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >,
           Relationship<
@@ -440,7 +440,7 @@ export type Database = {
           Relationship<
             "reports_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >,
           Relationship<
@@ -481,7 +481,7 @@ export type Database = {
           Relationship<
             "saved_businesses_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >,
           Relationship<
@@ -506,7 +506,7 @@ export type Database = {
           Relationship<
             "service_queues_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >,
           Relationship<
@@ -546,7 +546,7 @@ export type Database = {
           Relationship<
             "services_project_id_fkey",
             ["project_id"],
-            "projects",
+            "project",
             ["id"]
           >
         ]
@@ -580,7 +580,8 @@ export type TablesUpdate<
 
 export type BusinessDebt = Tables<"business_debts">;
 export type BusinessLedger = Tables<"business_ledger">;
-export type BusinessProfile = Tables<"projects">;
+export type Project = Tables<"project">;
+export type BusinessProfile = Project;
 export type Conversation = Tables<"conversations">;
 export type ConversationMember = Tables<"conversation_members">;
 export type DebtPayment = Tables<"debt_payments">;
