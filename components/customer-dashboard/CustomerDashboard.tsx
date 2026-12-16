@@ -104,7 +104,7 @@ export default function CustomerDashboard({
         </div>
 
         {/* BENTO GRID */}
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12 xl:gap-6">
 
           {/* 01. CURRENT QUEUE */}
           <div className="min-w-0 md:col-span-2 md:order-1 xl:order-none xl:col-span-12">

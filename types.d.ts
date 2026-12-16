@@ -131,6 +131,7 @@ export interface ProjectRow {
   id: string;
   user_id: string;
   business_name: string;
+  business_logo: string;
   category: string;
   description: string | null;
   working_hours: Json | null;
@@ -348,7 +349,7 @@ export type Database = {
       /* BUSINESS PROFILES */
       project: Table<
         ProjectRow,
-        "user_id" | "business_name" | "category",
+        "user_id" | "business_name" | "business_logo" | "category",
         [
           Relationship<
             "projects_user_id_fkey",

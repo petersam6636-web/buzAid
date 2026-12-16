@@ -188,7 +188,7 @@ export default function CurrentQueueCard({
         }
       >
         {loading ? (
-          <div className="space-y-2" role="status" aria-label="Loading queue">
+          <div className="space-y-3" role="status" aria-label="Loading queue">
             {Array.from({ length: 5 }, (_, index) => (
               <div
                 key={index}
@@ -215,7 +215,7 @@ export default function CurrentQueueCard({
           </div>
         ) : (
           <ol
-            className="space-y-2"
+            className="space-y-3"
             aria-label="First five customers in the current queue"
           >
             {visibleCustomers.map((customer, index) => (
@@ -275,7 +275,7 @@ export default function CurrentQueueCard({
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5">
               <ol
-                className="grid grid-cols-1 gap-2"
+                className="grid grid-cols-1 gap-3"
                 aria-label="All active queue customers"
               >
                 {activeCustomers.map((customer, index) => (

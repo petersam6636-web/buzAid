@@ -47,6 +47,7 @@ export type ProjectWorkingHours = Record<
 
 export interface ProjectDetailsFormData {
   business_name: string;
+  business_logo: File | null;
   category: string;
   description: string;
 
@@ -67,6 +68,7 @@ export interface ProjectDetailsSubmission {
   user_id: string;
 
   business_name: string;
+  business_logo: string;
   category: string;
   description: string | null;
 

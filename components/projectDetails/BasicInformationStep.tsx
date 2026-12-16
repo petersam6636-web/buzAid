@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { useEffect, useState } from "react";
+
 import type {
   BasicInformationField,
   ProjectDetailsFormData,
@@ -12,6 +15,7 @@ interface Props {
     field: BasicInformationField,
     value: string
   ) => void;
+  onLogoChange: (file: File | null) => void;
 }
 
 const inputClass =
@@ -20,9 +24,67 @@ const inputClass =
 export default function BasicInformationStep({
   data,
   onChange,
+  onLogoChange,
 }: Props) {
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    },
+    [logoPreviewUrl],
+  );
+
+  const handleLogoChange = (file: File | null) => {
+    setLogoPreviewUrl(file ? URL.createObjectURL(file) : null);
+    onLogoChange(file);
+  };
+
   return (
     <div className="space-y-5">
+
+      {/* Business Logo */}
+      <div>
+        <label
+          htmlFor="business_logo"
+          className="mb-2 block text-[11px] font-semibold text-slate-800 dark:text-slate-200"
+        >
+          Business Logo <span className="text-red-500">*</span>
+        </label>
+
+        <div className="flex items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/50">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+            {logoPreviewUrl ? (
+              <Image
+                src={logoPreviewUrl}
+                alt="Business logo preview"
+                width={64}
+                height={64}
+                unoptimized
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="text-2xl font-bold text-slate-300 dark:text-slate-600">
+                B
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <input
+              id="business_logo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) =>
+                handleLogoChange(event.target.files?.[0] ?? null)
+              }
+              className="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-[11px] file:font-semibold file:text-white hover:file:bg-blue-700 dark:text-slate-300"
+            />
+            <p className="mt-1.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+              {data.business_logo?.name ?? "Choose a JPG, PNG, or WebP image (max 5 MB)."}
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Business Name */}
       <div>

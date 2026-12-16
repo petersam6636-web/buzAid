@@ -272,6 +272,26 @@ export default function ProjectDetailsForm({
 
     // Basic Information
     if (currentStep === 0) {
+      if (!formData.business_logo) {
+        setStepError("Please upload your business logo.");
+        return false;
+      }
+
+      const supportedLogoTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+      ];
+      if (!supportedLogoTypes.includes(formData.business_logo.type)) {
+        setStepError("Please choose a JPG, PNG, or WebP image.");
+        return false;
+      }
+
+      if (formData.business_logo.size > 5 * 1024 * 1024) {
+        setStepError("Your business logo must be 5 MB or smaller.");
+        return false;
+      }
+
       if (!formData.business_name.trim()) {
         setStepError("Please enter your business name.");
         return false;
@@ -366,10 +386,40 @@ export default function ProjectDetailsForm({
     setIsSubmitting(true);
     setSubmitError("");
 
+    const logoFile = formData.business_logo;
+    if (!logoFile) {
+      setIsSubmitting(false);
+      setSubmitError("Please upload your business logo.");
+      return;
+    }
+
+    const logoExtensionByType: Record<string, string> = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    };
+    const logoPath = `${userId}/${crypto.randomUUID()}.${logoExtensionByType[logoFile.type]}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("attachments")
+      .upload(logoPath, logoFile, {
+        cacheControl: "3600",
+        contentType: logoFile.type,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      setSubmitError(`Could not upload your business logo: ${uploadError.message}`);
+      setIsSubmitting(false);
+      return;
+    }
+
     const projectData: ProjectDetailsSubmission = {
       user_id: userId,
 
       business_name: formData.business_name.trim(),
+
+      business_logo: logoPath,
 
       category: formData.category.trim(),
 
@@ -404,7 +454,23 @@ export default function ProjectDetailsForm({
       // 1. SAVE PROJECT
       // =================================
 
-      await onSubmitProject(projectData);
+      try {
+        await onSubmitProject(projectData);
+      } catch (error) {
+        const { error: cleanupError } = await supabase.storage
+          .from("attachments")
+          .remove([logoPath]);
+
+        if (cleanupError) {
+          const submitMessage =
+            error instanceof Error ? error.message : "Project creation failed.";
+          throw new Error(
+            `${submitMessage} The uploaded logo could not be removed: ${cleanupError.message}`,
+          );
+        }
+
+        throw error;
+      }
 
       // =================================
       // 2. UPDATE USER ROLE
@@ -497,6 +563,13 @@ export default function ProjectDetailsForm({
               <BasicInformationStep
                 data={formData}
                 onChange={updateBasicInformation}
+                onLogoChange={(business_logo) => {
+                  setFormData((previous) => ({
+                    ...previous,
+                    business_logo,
+                  }));
+                  setStepError("");
+                }}
               />
             )}
 

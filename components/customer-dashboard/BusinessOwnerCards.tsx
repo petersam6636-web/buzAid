@@ -211,7 +211,7 @@ export function QueueWaitCard({
           No customers are waiting right now.
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {longestWaiting.map((customer) => (
             <div
               key={customer.id}
@@ -258,8 +258,8 @@ export function CalledCustomersCard({
 
   return (
     <DashboardCard
-      title="Recently called"
-      description="Customers called and ready for service"
+      title="Called customers"
+      description="Customers who have been called and are ready for service"
       icon={<PhoneCall size={19} />}
       action={
         <Link
@@ -276,7 +276,7 @@ export function CalledCustomersCard({
           No customers have been called yet.
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {calledCustomers.map((customer) => (
             <div
               key={customer.id}

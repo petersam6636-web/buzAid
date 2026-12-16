@@ -54,6 +54,7 @@ export const DEFAULT_WORKING_HOURS: ProjectWorkingHours = {
 export function createInitialProjectData(): ProjectDetailsFormData {
   return {
     business_name: "",
+    business_logo: null,
     category: "",
     description: "",
 
