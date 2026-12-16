@@ -447,43 +447,57 @@ export function DebtCollectedCard({
 
 function AreaChart({
   values,
-  valueKey,
+  series,
 }: {
   values: Array<Record<string, string | number>>;
-  valueKey: string;
+  series: Array<{
+    key: string;
+    label: string;
+    color: string;
+  }>;
 }) {
-  const numbers = values.map(
-    (item) => Number(item[valueKey] ?? 0)
+  const max = Math.max(
+    1,
+    ...values.flatMap((item) =>
+      series.map((line) => Number(item[line.key] ?? 0)),
+    ),
   );
+  const plottedSeries = series.map((line) => {
+    const points = values.map((item, index) => ({
+      x: 25 + (index * 550) / Math.max(values.length - 1, 1),
+      y: 165 - (Number(item[line.key] ?? 0) / max) * 135,
+    }));
+    const path = points
+      .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
+      .join(" ");
+    const area = `${path} L ${points[points.length - 1]?.x ?? 575} 180 L ${points[0]?.x ?? 25} 180 Z`;
 
-  const max = Math.max(...numbers, 1);
-
-  const points = numbers.map((value, index) => ({
-    x: 25 + (index * 550) / Math.max(numbers.length - 1, 1),
-    y: 165 - (value / max) * 135,
-  }));
-
-  const line = points
-    .map((point, index) =>
-      `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
-    )
-    .join(" ");
-
-  const area = `${line} L 575 180 L 25 180 Z`;
+    return { ...line, points, path, area };
+  });
 
   return (
-    <div className="mt-5 w-full">
+    <div className="mt-4 w-full">
       <svg
         viewBox="0 0 600 210"
-        className="h-auto w-full overflow-visible"
+        preserveAspectRatio="none"
+        className="h-[200px] w-full overflow-visible sm:h-[240px]"
         role="img"
-        aria-label="Financial performance area chart"
+        aria-label="Financial performance area chart showing daily totals"
       >
         <defs>
-          <linearGradient id={`finance-area-${valueKey}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
-          </linearGradient>
+          {series.map((line) => (
+            <linearGradient
+              key={line.key}
+              id={`finance-area-${line.key}`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0%" stopColor={line.color} stopOpacity="0.28" />
+              <stop offset="100%" stopColor={line.color} stopOpacity="0.01" />
+            </linearGradient>
+          ))}
         </defs>
 
         {[40, 80, 120, 160].map((y) => (
@@ -499,40 +513,57 @@ function AreaChart({
           />
         ))}
 
-        <path
-          d={area}
-          fill={`url(#finance-area-${valueKey})`}
-        />
-
-        <path
-          d={line}
-          fill="none"
-          stroke="#2563EB"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {points.map((point, index) => (
-          <circle
-            key={index}
-            cx={point.x}
-            cy={point.y}
-            r="4"
-            fill="#2563EB"
-            stroke="white"
-            strokeWidth="2"
-          />
+        {plottedSeries.map((line) => (
+          <g key={line.key}>
+            <path
+              d={line.area}
+              fill={`url(#finance-area-${line.key})`}
+            />
+            <path
+              d={line.path}
+              fill="none"
+              stroke={line.color}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {line.points.map((point, index) => (
+              <circle
+                key={`${line.key}-${index}`}
+                cx={point.x}
+                cy={point.y}
+                r="4"
+                fill={line.color}
+                stroke="white"
+                strokeWidth="2"
+              />
+            ))}
+          </g>
         ))}
       </svg>
 
       <div className="mt-2 flex justify-between">
         {values.map((item, index) => (
           <span
-            key={index}
+            key={`${item.label}-${index}`}
             className="text-[10px] font-medium text-slate-500 sm:text-xs"
           >
             {item.label}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        {series.map((line) => (
+          <span
+            key={line.key}
+            className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: line.color }}
+            />
+            {line.label}
           </span>
         ))}
       </div>
@@ -634,7 +665,9 @@ export function SalesChartCard({
               label: item.label,
               sales: item.sales,
             }))}
-            valueKey="sales"
+            series={[
+              { key: "sales", label: "Sales", color: "#2563EB" },
+            ]}
           />
         </>
       )}
@@ -647,10 +680,10 @@ export function SalesChartCard({
 // =====================================================
 
 function FinanceDonut({
-  revenue,
+  income,
   expenses,
 }: {
-  revenue: number;
+  income: number;
   expenses: number;
 }) {
   const radius = 70;
@@ -659,15 +692,15 @@ function FinanceDonut({
   const startGap = 7;
   const endGap = 7;
 
-  const positiveRevenue = Math.max(0, revenue);
+  const positiveIncome = Math.max(0, income);
   const positiveExpenses = Math.max(0, expenses);
-  const total = positiveRevenue + positiveExpenses;
+  const total = positiveIncome + positiveExpenses;
   const segmentGap =
-    positiveRevenue > 0 && positiveExpenses > 0 ? 6 : 0;
+    positiveIncome > 0 && positiveExpenses > 0 ? 6 : 0;
   const visibleArc = arc - startGap - segmentGap - endGap;
 
-  const revenueLength =
-    total > 0 ? (positiveRevenue / total) * visibleArc : 0;
+  const incomeLength =
+    total > 0 ? (positiveIncome / total) * visibleArc : 0;
 
   const expenseLength =
     total > 0 ? (positiveExpenses / total) * visibleArc : 0;
@@ -699,7 +732,7 @@ function FinanceDonut({
               fill="none"
               stroke="#2563EB"
               strokeWidth="17"
-              strokeDasharray={`${revenueLength} ${circumference - revenueLength}`}
+              strokeDasharray={`${incomeLength} ${circumference - incomeLength}`}
               strokeDashoffset={-startGap}
               strokeLinecap="round"
             />
@@ -709,10 +742,10 @@ function FinanceDonut({
               cy="90"
               r={radius}
               fill="none"
-              stroke="#EF4444"
+              stroke="#F59E0B"
               strokeWidth="17"
               strokeDasharray={`${expenseLength} ${circumference - expenseLength}`}
-              strokeDashoffset={-(startGap + revenueLength + segmentGap)}
+              strokeDashoffset={-(startGap + incomeLength + segmentGap)}
               strokeLinecap="round"
             />
           </>
@@ -721,11 +754,11 @@ function FinanceDonut({
 
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-xs text-slate-500">
-          Revenue
+          Income today
         </span>
 
         <strong className="max-w-36 break-words text-lg font-bold text-slate-950 dark:text-white">
-          {formatMoney(revenue)}
+          {formatMoney(income)}
         </strong>
       </div>
     </div>
@@ -739,15 +772,16 @@ export function FinancialChartCard({
 }) {
   const { data, loading, error } = useLedger(projectId);
 
-  const totals = calculateFinance(data ?? []);
-
-  const daily = getDailyFinancials(data ?? []);
+  const totals = useMemo(
+    () => getTodayFinancialTotals(data ?? []),
+    [data],
+  );
 
   return (
-    <section className={`${cardClass} h-full border-red-100/80 bg-red-50/35 dark:border-red-500/15 dark:bg-red-500/[0.03]`}>
+    <section className={`${cardClass} h-full border-orange-100/80 bg-orange-50/35 dark:border-orange-500/15 dark:bg-orange-500/[0.03]`}>
       <CardTitle
-        title="Financial overview"
-        subtitle="Revenue and expenses"
+        title="Today's breakdown"
+        subtitle="Income and expenses"
         icon={Wallet}
       />
 
@@ -758,7 +792,7 @@ export function FinancialChartCard({
       ) : (
         <>
           <FinanceDonut
-            revenue={totals.revenue}
+            income={totals.income}
             expenses={totals.expenses}
           />
 
@@ -766,17 +800,17 @@ export function FinancialChartCard({
             <div>
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-                Revenue
+                Income
               </div>
 
               <p className="mt-1 font-semibold text-slate-900 dark:text-white">
-                {formatMoney(totals.revenue)}
+                {formatMoney(totals.income)}
               </p>
             </div>
 
             <div>
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
                 Expenses
               </div>
 
@@ -785,21 +819,44 @@ export function FinancialChartCard({
               </p>
             </div>
           </div>
-
-          <div className="mt-7 border-t border-slate-100 pt-5 dark:border-slate-800">
-            <p className="font-semibold text-slate-900 dark:text-white">
-              Daily profit
-            </p>
-
-            <AreaChart
-              values={daily.map((item) => ({
-                label: item.label,
-                profit: Math.max(0, item.profit),
-              }))}
-              valueKey="profit"
-            />
-          </div>
         </>
+      )}
+    </section>
+  );
+}
+
+export function DailyIncomeExpenseChart({
+  projectId,
+}: {
+  projectId: string;
+}) {
+  const { data, loading, error } = useLedger(projectId);
+  const daily = getDailyFinancials(data ?? []);
+
+  return (
+    <section className={`${cardClass} h-full border-blue-100/80 bg-blue-50/35 dark:border-blue-500/15 dark:bg-blue-500/[0.03]`}>
+      <CardTitle
+        title="Daily income and expenses"
+        subtitle="Compare income and spending over the last seven days"
+        icon={TrendingUp}
+      />
+
+      {loading ? (
+        <LoadingBlock />
+      ) : error ? (
+        <ErrorBlock message={error} />
+      ) : (
+        <AreaChart
+          values={daily.map((item) => ({
+            label: item.label,
+            income: item.income,
+            expenses: item.expenses,
+          }))}
+          series={[
+            { key: "income", label: "Income", color: "#2563EB" },
+            { key: "expenses", label: "Expenses", color: "#F59E0B" },
+          ]}
+        />
       )}
     </section>
   );
@@ -1071,10 +1128,12 @@ function Dialog({
   title,
   children,
   onClose,
+  compact = false,
 }: {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
+  compact?: boolean;
 }) {
   return (
     <div
@@ -1083,8 +1142,14 @@ function Dialog({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#111827]">
-        <div className="mb-5 flex items-center justify-between">
+      <div
+        className={`w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#111827] ${
+          compact
+            ? "max-h-[min(85dvh,38rem)] max-w-lg p-4 sm:p-5"
+            : "max-h-[90vh] max-w-md p-5"
+        }`}
+      >
+        <div className={`flex items-center justify-between ${compact ? "mb-4" : "mb-5"}`}>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white">
             {title}
           </h3>
@@ -1105,12 +1170,14 @@ function Dialog({
 
 function FormField({
   label,
+  wrapperClassName = "",
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
+  wrapperClassName?: string;
 }) {
   return (
-    <label className="block space-y-2">
+    <label className={`block space-y-2 ${wrapperClassName}`}>
       <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
         {label}
       </span>
@@ -1346,13 +1413,10 @@ export function CreateDebtDialog({
   }
 
   return (
-    <Dialog title="Create customer debt" onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        <div className="rounded-xl bg-orange-50 p-3 text-sm text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
-          This records a credit sale and creates the customer's outstanding debt.
-        </div>
-
+    <Dialog title="Create customer debt" onClose={onClose} compact>
+      <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField
+          wrapperClassName="sm:col-span-2 !space-y-1"
           label="Customer full name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -1361,6 +1425,7 @@ export function CreateDebtDialog({
         />
 
         <FormField
+          wrapperClassName="!space-y-1"
           label="Phone number"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -1368,6 +1433,7 @@ export function CreateDebtDialog({
         />
 
         <FormField
+          wrapperClassName="!space-y-1"
           label="Credit sale amount (GH₵)"
           type="number"
           min="0.01"
@@ -1379,6 +1445,7 @@ export function CreateDebtDialog({
         />
 
         <FormField
+          wrapperClassName="!space-y-1"
           label="Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -1386,17 +1453,22 @@ export function CreateDebtDialog({
         />
 
         <FormField
+          wrapperClassName="!space-y-1"
           label="Due date"
           type="date"
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
         />
 
-        {error && <FormMessage message={error} />}
+        {error && (
+          <div className="sm:col-span-2">
+            <FormMessage message={error} />
+          </div>
+        )}
 
-        <FormButton loading={loading}>
-          Create debt
-        </FormButton>
+        <div className="sm:col-span-2">
+          <FormButton loading={loading}>Create debt</FormButton>
+        </div>
       </form>
     </Dialog>
   );

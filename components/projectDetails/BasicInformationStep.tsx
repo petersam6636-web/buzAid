@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { ImagePlus, UploadCloud } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import type {
   BasicInformationField,
@@ -27,6 +28,8 @@ export default function BasicInformationStep({
   onLogoChange,
 }: Props) {
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [isDraggingLogo, setIsDraggingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(
     () => () => {
@@ -36,55 +39,23 @@ export default function BasicInformationStep({
   );
 
   const handleLogoChange = (file: File | null) => {
-    setLogoPreviewUrl(file ? URL.createObjectURL(file) : null);
+    const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+    setLogoPreviewUrl(
+      file && supportedTypes.includes(file.type)
+        ? URL.createObjectURL(file)
+        : null,
+    );
     onLogoChange(file);
+  };
+
+  const handleLogoDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingLogo(false);
+    handleLogoChange(event.dataTransfer.files[0] ?? null);
   };
 
   return (
     <div className="space-y-5">
-
-      {/* Business Logo */}
-      <div>
-        <label
-          htmlFor="business_logo"
-          className="mb-2 block text-[11px] font-semibold text-slate-800 dark:text-slate-200"
-        >
-          Business Logo <span className="text-red-500">*</span>
-        </label>
-
-        <div className="flex items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/50">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
-            {logoPreviewUrl ? (
-              <Image
-                src={logoPreviewUrl}
-                alt="Business logo preview"
-                width={64}
-                height={64}
-                unoptimized
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span className="text-2xl font-bold text-slate-300 dark:text-slate-600">
-                B
-              </span>
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <input
-              id="business_logo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(event) =>
-                handleLogoChange(event.target.files?.[0] ?? null)
-              }
-              className="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-[11px] file:font-semibold file:text-white hover:file:bg-blue-700 dark:text-slate-300"
-            />
-            <p className="mt-1.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
-              {data.business_logo?.name ?? "Choose a JPG, PNG, or WebP image (max 5 MB)."}
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* Business Name */}
       <div>
@@ -133,6 +104,93 @@ export default function BasicInformationStep({
           className={inputClass}
         />
 
+      </div>
+
+      {/* Business Logo */}
+      <div>
+        <p
+          id="business_logo_label"
+          className="mb-2 block text-[11px] font-semibold text-slate-800 dark:text-slate-200"
+        >
+          Business Logo <span className="text-red-500">*</span>
+        </p>
+
+        <div
+          onDragOver={(event) => {
+            event.preventDefault();
+            setIsDraggingLogo(true);
+          }}
+          onDragLeave={(event) => {
+            const nextTarget = event.relatedTarget;
+            if (
+              nextTarget instanceof Node &&
+              event.currentTarget.contains(nextTarget)
+            ) {
+              return;
+            }
+            setIsDraggingLogo(false);
+          }}
+          onDrop={handleLogoDrop}
+          className={`group relative flex min-h-28 items-center gap-4 rounded-2xl border border-dashed p-4 transition duration-200 ${
+            isDraggingLogo
+              ? "scale-[1.01] border-blue-500 bg-blue-50 shadow-md shadow-blue-500/10 dark:bg-blue-500/10"
+              : "border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/70 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-blue-500/60 dark:hover:bg-blue-500/5"
+          }`}
+        >
+          <input
+            ref={logoInputRef}
+            id="business_logo"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-labelledby="business_logo_label"
+            aria-required="true"
+            onChange={(event) => {
+              handleLogoChange(event.target.files?.[0] ?? null);
+              event.currentTarget.value = "";
+            }}
+            className="sr-only"
+          />
+
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            {logoPreviewUrl ? (
+              <Image
+                src={logoPreviewUrl}
+                alt="Business logo preview"
+                width={64}
+                height={64}
+                unoptimized
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <ImagePlus
+                size={25}
+                className="text-slate-400 transition-colors group-hover:text-blue-600 dark:text-slate-500 dark:group-hover:text-blue-400"
+              />
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+              {data.business_logo?.name ?? "Drop your logo here"}
+            </p>
+            <p
+              id="business_logo_help"
+              aria-live="polite"
+              className="mt-1 text-[10px] leading-4 text-slate-500 dark:text-slate-400"
+            >
+              JPG, PNG or WebP · Max 5 MB
+            </p>
+            <button
+              type="button"
+              onClick={() => logoInputRef.current?.click()}
+              aria-describedby="business_logo_help"
+              className="mt-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-white px-2.5 text-[10px] font-semibold text-blue-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-blue-600 hover:text-white hover:ring-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-blue-300 dark:ring-slate-700 dark:hover:bg-blue-600 dark:hover:text-white"
+            >
+              <UploadCloud size={13} />
+              {data.business_logo ? "Change logo" : "Browse files"}
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Description */}

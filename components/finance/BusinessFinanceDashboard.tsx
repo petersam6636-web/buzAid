@@ -10,10 +10,10 @@ import {
   DailyFinanceCard,
   SalesChartCard,
   FinancialChartCard,
+  DailyIncomeExpenseChart,
   RecentTransactionsCard,
   CustomerDebtsCard,
   RecentDebtPaymentsCard,
-  BusinessProfileCard,
   FinanceActionDialogs,
 } from "./FinanceCards";
 
@@ -43,7 +43,7 @@ function DashboardContent({
                 Financial overview
               </h1>
               <p className="mt-1.5 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-                Monitor sales, profits, expenses and customer debts.
+                Track today's sales, income and expenses, with your recent financial activity.
               </p>
             </div>
 
@@ -98,11 +98,12 @@ function DashboardContent({
               <FinancialChartCard projectId={projectId} />
             </div>
 
-            <div className="min-w-0 md:col-span-2 xl:col-span-8">
-              <RecentTransactionsCard projectId={projectId} />
+            <div className="min-w-0 md:col-span-2 xl:col-span-12">
+              <DailyIncomeExpenseChart projectId={projectId} />
             </div>
-            <div className="min-w-0 xl:col-span-4">
-              <BusinessProfileCard projectId={projectId} />
+
+            <div className="min-w-0 md:col-span-2 xl:col-span-12">
+              <RecentTransactionsCard projectId={projectId} />
             </div>
 
             <div className="min-w-0 md:col-span-2 xl:col-span-7">

@@ -167,8 +167,9 @@ export function getDailyFinancials(
 
     return {
       label: day.label,
-      revenue: sales + income,
+      income,
       expenses,
+      revenue: sales + income,
       profit: sales + income - expenses,
     };
   });
