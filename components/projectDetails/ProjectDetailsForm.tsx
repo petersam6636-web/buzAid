@@ -452,9 +452,9 @@ export default function ProjectDetailsForm({
 
   if (isCompleted) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-3 py-10 dark:bg-[#0B1220] sm:px-6">
+      <main className="flex min-h-[100svh] items-center justify-center bg-slate-50 px-3 pt-3 pb-[calc(90px+env(safe-area-inset-bottom))] dark:bg-[#0B1220] sm:px-6 sm:pt-4 sm:pb-[calc(90px+env(safe-area-inset-bottom))]">
 
-        <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
+        <div className="w-full max-w-lg overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
           <ProjectDetailsHeader />
 
@@ -462,8 +462,6 @@ export default function ProjectDetailsForm({
             businessName={formData.business_name}
             loginUserId={userId}
           />
-
-          <ProjectDetailsFooter />
 
         </div>
 

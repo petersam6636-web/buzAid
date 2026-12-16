@@ -14,7 +14,6 @@ const navigationItems = [
 ];
 
 const hiddenRouteRoots = ["/register", "/forget", "/auth", "/admin", "/user"];
-const alwaysVisibleRouteRoots = ["/settings"];
 
 function isRouteOrChild(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
@@ -22,9 +21,6 @@ function isRouteOrChild(pathname: string, route: string) {
 
 export default function BottomNavigation() {
   const pathname = usePathname();
-  const alwaysVisible = alwaysVisibleRouteRoots.some((route) =>
-    isRouteOrChild(pathname, route)
-  );
   const [navigationVisibility, setNavigationVisibility] = useState({
     pathname: "",
     isVisible: true,
@@ -35,16 +31,12 @@ export default function BottomNavigation() {
   } | null>(null);
   const visibilityRef = useRef(navigationVisibility);
   const isVisible =
-    alwaysVisible ||
-    (navigationVisibility.pathname === pathname
+    navigationVisibility.pathname === pathname
       ? navigationVisibility.isVisible
-      : true);
+      : true;
 
   useEffect(() => {
-    if (
-      hiddenRouteRoots.some((route) => isRouteOrChild(pathname, route)) ||
-      alwaysVisibleRouteRoots.some((route) => isRouteOrChild(pathname, route))
-    ) {
+    if (hiddenRouteRoots.some((route) => isRouteOrChild(pathname, route))) {
       return;
     }
 
@@ -100,7 +92,7 @@ export default function BottomNavigation() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 transition-[transform,opacity] duration-[30ms] ease-out motion-reduce:transition-none"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translateY(0)" : "translateY(calc(100% + 24px))",
@@ -116,7 +108,7 @@ export default function BottomNavigation() {
 
         {ActiveIcon && (
           <div
-            className="pointer-events-none absolute left-[6px] top-[6px] z-20 h-[60px] w-[calc((100%-12px)/5)] transition-transform duration-[30ms] ease-out motion-reduce:transition-none"
+            className="pointer-events-none absolute left-[6px] top-[6px] z-20 h-[60px] w-[calc((100%-12px)/5)] transition-transform duration-300 ease-out motion-reduce:transition-none"
             style={{ transform: `translateX(${activeIndex * 100}%)` }}
           >
             <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-[23px] border border-white/90 bg-gradient-to-b from-white/95 via-[#EFF6FF]/90 to-[#DBEAFE]/75 text-blue-700 shadow-[0_5px_18px_rgba(37,99,235,0.13),inset_0_1px_2px_white] dark:border-white/15 dark:from-[#355071]/90 dark:via-[#1C3552]/90 dark:to-[#14243A]/95 dark:text-blue-200 dark:shadow-[0_5px_20px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.15)]">
@@ -143,7 +135,7 @@ export default function BottomNavigation() {
               aria-label={item.name}
               aria-current={isActive ? "page" : undefined}
               tabIndex={isVisible ? 0 : -1}
-              className={`relative z-10 flex h-full items-center justify-center rounded-2xl transition-colors duration-[30ms] ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              className={`relative z-10 flex h-full items-center justify-center rounded-2xl transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isActive
                   ? "text-transparent"
                   : "text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-300"
