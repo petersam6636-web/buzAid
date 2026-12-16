@@ -39,9 +39,9 @@ import {
   getDailyFinancials,
   getDailySales,
   getDebtBalance,
-} from "../finance-utils";
+} from "./finance-utils";
 
-import { useFinanceRevision } from "../FinanceRealtimeProvider";
+import { useFinanceRevision } from "./FinanceRealtimeProvider";
 
 import type {
   BusinessLedgerRow,
