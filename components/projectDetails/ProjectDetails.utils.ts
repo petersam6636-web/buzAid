@@ -97,7 +97,6 @@ export function getBrowserLocation(): Promise<GeolocationPosition> {
       reject,
       {
         enableHighAccuracy: false,
-        timeout: 20000,
         maximumAge: 300000,
       }
     );
@@ -116,9 +115,23 @@ export function getLocationError(error: unknown): string {
     return error.message;
   }
 
-  const code = (
-    error as GeolocationPositionError
-  )?.code;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string" &&
+    error.message.trim()
+  ) {
+    return error.message;
+  }
+
+  const code =
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "number"
+      ? error.code
+      : undefined;
 
   switch (code) {
     case 1:

@@ -1,6 +1,10 @@
+
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/types/database";
 
 import {
   ArrowLeft,
@@ -43,6 +47,20 @@ export default function ProjectDetailsForm({
   userId,
   onSubmitProject,
 }: ProjectDetailsFormProps) {
+
+  // =====================================
+  // SUPABASE CLIENT
+  // =====================================
+
+  const supabase = useMemo(
+    () =>
+      createBrowserClient<Database>(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      ),
+    []
+  );
+
   // =====================================
   // FORM STATE
   // =====================================
@@ -133,16 +151,28 @@ export default function ProjectDetailsForm({
     setFormData((previous) => {
       const currentDay = previous.working_hours[day];
 
+      const updatedDay =
+        field === "is_open"
+          ? {
+              ...currentDay,
+              is_open: Boolean(value),
+            }
+          : field === "open"
+            ? {
+                ...currentDay,
+                open: String(value),
+              }
+            : {
+                ...currentDay,
+                close: String(value),
+              };
+
       return {
         ...previous,
 
         working_hours: {
           ...previous.working_hours,
-
-          [day]: {
-            ...currentDay,
-            [field]: value,
-          },
+          [day]: updatedDay,
         },
       };
     });
@@ -152,13 +182,12 @@ export default function ProjectDetailsForm({
   // GET CURRENT LOCATION
   // =====================================
 
-  const requestLocation = async (
-    fromPermissionDialog: boolean
-  ) => {
+  const requestLocation = async () => {
     if (locationStatus === "loading") return;
 
     setLocationStatus("loading");
     setLocationMessage("");
+    setShowLocationPermission(false);
 
     try {
       // Get coordinates from browser.
@@ -167,8 +196,8 @@ export default function ProjectDetailsForm({
       const latitude = position.coords.latitude;
       const longitude = position.coords.longitude;
 
-      // Store coordinates in background state.
-      // They are never rendered as form inputs.
+      // Save coordinates in background state.
+      // Never render them as form inputs.
 
       setFormData((previous) => ({
         ...previous,
@@ -176,7 +205,7 @@ export default function ProjectDetailsForm({
         longitude,
       }));
 
-      // Reverse geocode through OpenStreetMap.
+      // Reverse geocode using OpenStreetMap.
       try {
         const result = await getOpenStreetMapAddress(
           latitude,
@@ -195,13 +224,10 @@ export default function ProjectDetailsForm({
           (value) => Boolean(value.trim())
         );
 
-        // Populate the address fields.
         setFormData((previous) => ({
           ...previous,
-
           ...result.location,
           ...result.details,
-
           latitude,
           longitude,
         }));
@@ -220,29 +246,20 @@ export default function ProjectDetailsForm({
           );
         }
 
-      } catch {
-        // Keep coordinates even if address lookup fails.
-
+      } catch (error) {
         setLocationStatus("partial");
 
         setLocationMessage(
-          "Your coordinates were captured, but we could not retrieve your address. You can enter your details manually."
+          error instanceof Error && error.message
+            ? `Coordinates captured, but address lookup failed: ${error.message}`
+            : "Your coordinates were captured, but we could not retrieve your address."
         );
       }
-
-      setShowLocationPermission(false);
 
     } catch (error) {
       setLocationStatus("error");
 
       setLocationMessage(getLocationError(error));
-
-      // Keep the initial popup visible so the user
-      // can retry or choose Not Now.
-
-      if (!fromPermissionDialog) {
-        setShowLocationPermission(false);
-      }
     }
   };
 
@@ -320,7 +337,19 @@ export default function ProjectDetailsForm({
   };
 
   // =====================================
-  // SUBMIT
+  // STEP SELECTION
+  // =====================================
+
+  const handleStepSelect = (step: number) => {
+    if (step >= currentStep || isSubmitting) return;
+
+    setStepError("");
+    setSubmitError("");
+    setCurrentStep(step);
+  };
+
+  // =====================================
+  // SUBMIT PROJECT AND UPDATE ROLE
   // =====================================
 
   const handleSubmit = async () => {
@@ -362,7 +391,6 @@ export default function ProjectDetailsForm({
       suburb:
         formData.suburb.trim() || null,
 
-      // Hidden location coordinates.
       latitude: formData.latitude,
 
       longitude: formData.longitude,
@@ -371,15 +399,46 @@ export default function ProjectDetailsForm({
     };
 
     try {
+
+      // =================================
+      // 1. SAVE PROJECT
+      // =================================
+
       await onSubmitProject(projectData);
+
+      // =================================
+      // 2. UPDATE USER ROLE
+      // =================================
+
+      const { data: roleUpdated, error: roleError } =
+        await supabase.rpc(
+          "update_my_role_to_user"
+        );
+
+      if (roleError) {
+        throw new Error(
+          `Project saved, but your account role could not be updated: ${roleError.message}`
+        );
+      }
+
+      if (roleUpdated !== true) {
+        throw new Error(
+          "Project saved, but your role update was not confirmed."
+        );
+      }
+
+      // =================================
+      // 3. COMPLETE REGISTRATION
+      // =================================
 
       setIsCompleted(true);
 
     } catch (error) {
+
       setSubmitError(
         error instanceof Error
           ? error.message
-          : "We could not create your project. Please try again."
+          : "We could not complete your registration. Please try again."
       );
 
     } finally {
@@ -424,11 +483,12 @@ export default function ProjectDetailsForm({
         <ProjectDetailsHeader />
 
         {/* FORM CONTENT */}
-        <div className="px-5 pb-8 sm:px-10 sm:pb-10">
+        <div className="p-2.5 pb-6 sm:px-10 sm:pb-10 sm:pt-0">
 
-          {/* STEP PROGRESS AND HEADING */}
+          {/* STEP PROGRESS */}
           <ProjectDetailsProgress
             currentStep={currentStep}
+            onStepSelect={handleStepSelect}
           />
 
           {/* STEP FORM */}
@@ -446,9 +506,7 @@ export default function ProjectDetailsForm({
                 data={formData}
                 status={locationStatus}
                 message={locationMessage}
-                onDetectLocation={() =>
-                  requestLocation(false)
-                }
+                onDetectLocation={requestLocation}
                 onChange={updateLocation}
               />
             )}
@@ -505,11 +563,8 @@ export default function ProjectDetailsForm({
                 disabled={isSubmitting}
                 className="absolute left-0 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 transition hover:text-blue-600 disabled:opacity-50 dark:text-slate-400"
               >
-
                 <ArrowLeft size={14} />
-
                 Back
-
               </button>
             )}
 
@@ -520,11 +575,8 @@ export default function ProjectDetailsForm({
                 onClick={handleNext}
                 className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-7 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700 active:scale-[0.98]"
               >
-
                 Next Step
-
                 <ArrowRight size={15} />
-
               </button>
             ) : (
               <button
@@ -533,24 +585,20 @@ export default function ProjectDetailsForm({
                 disabled={isSubmitting}
                 className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-7 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               >
-
                 {isSubmitting ? (
                   <>
                     <LoaderCircle
                       size={15}
                       className="animate-spin"
                     />
-
                     Creating Project...
                   </>
                 ) : (
                   <>
                     Create Project
-
                     <CheckCircle2 size={15} />
                   </>
                 )}
-
               </button>
             )}
 
@@ -566,13 +614,7 @@ export default function ProjectDetailsForm({
       {/* LOCATION PERMISSION */}
       {showLocationPermission && (
         <ProjectLocationPermission
-          isLoading={locationStatus === "loading"}
-          error={
-            locationStatus === "error"
-              ? locationMessage
-              : ""
-          }
-          onAllow={() => requestLocation(true)}
+          onAllow={requestLocation}
           onSkip={() => setShowLocationPermission(false)}
         />
       )}

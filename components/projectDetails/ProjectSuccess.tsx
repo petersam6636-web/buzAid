@@ -1,19 +1,38 @@
+
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
 import {
   CheckCircle2,
   ShieldCheck,
   Store,
 } from "lucide-react";
-import Link from "next/link";
 
 interface Props {
   businessName: string;
+  loginUserId: string;
 }
 
 export default function ProjectSuccess({
   businessName,
+  loginUserId,
 }: Props) {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      router.replace(
+        `/user?id=${encodeURIComponent(loginUserId)}`
+      );
+    }, 3000);
+
+    return () => clearTimeout(timeout);
+  }, [router, loginUserId]);
+
   return (
-    <div className="flex min-h-[360px] flex-col items-center justify-center px-5 py-12 text-center">
+    <div className="flex min-h-[360px] flex-col items-center justify-center px-2.5 py-8 text-center sm:px-5 sm:py-12">
 
       <div className="mb-6 flex h-[76px] w-[76px] items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
 
@@ -22,11 +41,11 @@ export default function ProjectSuccess({
       </div>
 
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-        Project Created Successfully!
+        Business registration submitted
       </h2>
 
       <p className="mx-auto mt-2 max-w-sm text-xs leading-6 text-slate-500 dark:text-slate-400">
-        Your business information has been saved. This form does not change your account role.
+        Your business details were saved successfully. Your account remains a customer while owner-role authorization is being developed.
       </p>
 
       <div className="mt-7 flex w-full max-w-xs items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-left dark:border-blue-500/20 dark:bg-blue-500/5">
@@ -55,16 +74,13 @@ export default function ProjectSuccess({
 
         <ShieldCheck size={16} />
 
-        Owner access will be available when account-role onboarding is added.
+        Business dashboard access will be enabled when authorized owner onboarding is available.
 
       </div>
 
-      <Link
-        href="/profile"
-        className="mt-6 inline-flex min-h-10 items-center rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white transition hover:bg-blue-700"
-      >
-        Return to settings
-      </Link>
+      <p className="mt-5 text-[10px] text-slate-400">
+        Redirecting you to your dashboard...
+      </p>
 
     </div>
   );

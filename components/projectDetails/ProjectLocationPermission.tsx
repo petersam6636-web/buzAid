@@ -7,16 +7,11 @@ import {
 } from "lucide-react";
 
 interface Props {
-  isLoading: boolean;
-  error: string;
-
   onAllow: () => void;
   onSkip: () => void;
 }
 
 export default function ProjectLocationPermission({
-  isLoading,
-  error,
   onAllow,
   onSkip,
 }: Props) {
@@ -36,7 +31,6 @@ export default function ProjectLocationPermission({
         <button
           type="button"
           onClick={onSkip}
-          disabled={isLoading}
           aria-label="Close location permission"
           className="absolute right-3 top-3 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800"
         >
@@ -100,21 +94,13 @@ export default function ProjectLocationPermission({
 
             </div>
 
-            {/* Error */}
-            {error && (
-              <p className="mt-4 rounded-lg bg-red-50 p-3 text-xs leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300">
-                {error}
-              </p>
-            )}
-
             {/* Actions */}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 
               <button
                 type="button"
                 onClick={onSkip}
-                disabled={isLoading}
-                className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 Not Now
               </button>
@@ -122,22 +108,10 @@ export default function ProjectLocationPermission({
               <button
                 type="button"
                 onClick={onAllow}
-                disabled={isLoading}
-                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700"
               >
-
-                {isLoading ? (
-                  <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                    Getting Location...
-                  </>
-                ) : (
-                  <>
-                    <Check size={15} />
-                    Allow Location
-                  </>
-                )}
-
+                <Check size={15} />
+                Allow Location
               </button>
 
             </div>
