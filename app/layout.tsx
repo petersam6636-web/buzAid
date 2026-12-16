@@ -15,8 +15,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Buzaid",
-  description: "Discover local businesses and manage your queues with Buzaid.",
+  title: {
+    default: "Buzaid | Business and Queue Management",
+    template: "%s | Buzaid",
+  },
+  description:
+    "Discover nearby businesses, join queues, and manage your business with Buzaid.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1351,7 +1351,8 @@ export function RecordDebtPaymentDialog({
 
   if (!debt) return null;
 
-  const balance = getDebtBalance(debt);
+  const activeDebt = debt;
+  const balance = getDebtBalance(activeDebt);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -1371,7 +1372,7 @@ export function RecordDebtPaymentDialog({
       const { data: current, error: fetchError } = await supabase
         .from("business_debts")
         .select("*")
-        .eq("id", debt.id)
+        .eq("id", activeDebt.id)
         .eq("project_id", projectId)
         .single();
 
@@ -1390,7 +1391,7 @@ export function RecordDebtPaymentDialog({
       const { error: paymentError } = await supabase
         .from("debt_payments")
         .insert({
-          debt_id: debt.id,
+          debt_id: activeDebt.id,
           amount: value,
           payment_method: method.trim() || null,
           note: note.trim() || null,
@@ -1407,7 +1408,7 @@ export function RecordDebtPaymentDialog({
           status: nextBalance === 0 ? "paid" : "partially_paid",
           updated_at: new Date().toISOString(),
         })
-        .eq("id", debt.id)
+        .eq("id", activeDebt.id)
         .eq("project_id", projectId);
 
       if (updateError) {
@@ -1431,7 +1432,7 @@ export function RecordDebtPaymentDialog({
       <form onSubmit={submit} className="space-y-4">
         <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
           <p className="text-sm font-semibold text-slate-900 dark:text-white">
-            {debt.full_name}
+            {activeDebt.full_name}
           </p>
 
           <p className="mt-2 text-xs text-slate-500">

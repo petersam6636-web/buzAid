@@ -77,7 +77,8 @@ export type LedgerType =
   | "sale"
   | "expense"
   | "income"
-  | "debt";
+  | "debt"
+  | "capital";
 
 export type ReportStatus =
   | "pending"

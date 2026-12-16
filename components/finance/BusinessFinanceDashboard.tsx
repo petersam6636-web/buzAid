@@ -113,6 +113,7 @@ function DashboardContent({
 
         <section>
           <FinancialActionsCard
+            projectId={projectId}
             onAddCapital={() => setCapitalOpen(true)}
             onCreateDebt={() => setDebtOpen(true)}
           />
