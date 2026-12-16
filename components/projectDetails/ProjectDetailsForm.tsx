@@ -30,14 +30,14 @@ import type {
   ProjectDetailsFormData,
   ProjectDetailsFormProps,
   ProjectDetailsSubmission,
-} from "./projectDetails.types";
+} from "./ProjectDetails.types";
 
 import {
   createInitialProjectData,
   getBrowserLocation,
   getLocationError,
   getOpenStreetMapAddress,
-} from "./projectDetails.utils";
+} from "./ProjectDetails.utils";
 
 export default function ProjectDetailsForm({
   userId,

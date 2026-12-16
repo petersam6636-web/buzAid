@@ -11,7 +11,7 @@ import type {
   LocationField,
   LocationStatus,
   ProjectDetailsFormData,
-} from "./projectDetails.types";
+} from "./ProjectDetails.types";
 
 interface Props {
   data: ProjectDetailsFormData;

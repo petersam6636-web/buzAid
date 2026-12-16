@@ -1,8 +1,8 @@
-import { PROJECT_DAYS } from "./projectDetails.types";
+import { PROJECT_DAYS } from "./ProjectDetails.types";
 import type {
   ProjectDayKey,
   ProjectWorkingHours,
-} from "./projectDetails.types";
+} from "./ProjectDetails.types";
 
 interface Props {
   workingHours: ProjectWorkingHours;

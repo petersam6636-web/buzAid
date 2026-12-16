@@ -3,7 +3,7 @@ import type {
   LocationField,
   ProjectDetailsFormData,
   ProjectWorkingHours,
-} from "./projectDetails.types";
+} from "./ProjectDetails.types";
 
 // ======================================
 // DEFAULT WORKING HOURS

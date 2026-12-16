@@ -2,7 +2,7 @@
 
 import ProjectDetailsForm from "@/components/projectDetails/ProjectDetailsForm";
 import { createClient } from "@/lib/supabase/client";
-import type { ProjectDetailsSubmission } from "./projectDetails.types";
+import type { ProjectDetailsSubmission } from "./ProjectDetails.types";
 
 export default function ProjectRegistrationForm({
   userId,

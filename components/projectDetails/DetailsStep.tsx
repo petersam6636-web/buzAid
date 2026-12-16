@@ -3,7 +3,7 @@
 import type {
   DetailsField,
   ProjectDetailsFormData,
-} from "./projectDetails.types";
+} from "./ProjectDetails.types";
 
 interface Props {
   data: ProjectDetailsFormData;

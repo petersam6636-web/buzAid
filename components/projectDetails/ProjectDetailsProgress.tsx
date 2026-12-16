@@ -1,6 +1,6 @@
 import {
   PROJECT_STEPS,
-} from "./projectDetails.types";
+} from "./ProjectDetails.types";
 
 interface Props {
   currentStep: number;
