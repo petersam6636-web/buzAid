@@ -1,3 +1,5 @@
+import type { Json } from "@/types";
+
 export const PROJECT_STEPS = [
   {
     title: "Basic Information",
@@ -35,15 +37,14 @@ export type ProjectDayKey =
   (typeof PROJECT_DAYS)[number]["key"];
 
 export interface WorkingDay {
+  [key: string]: Json | undefined;
   is_open: boolean;
   open: string;
   close: string;
 }
 
-export type ProjectWorkingHours = Record<
-  ProjectDayKey,
-  WorkingDay
->;
+export type ProjectWorkingHours = Record<string, WorkingDay> &
+  Record<ProjectDayKey, WorkingDay>;
 
 export interface ProjectDetailsFormData {
   business_name: string;
