@@ -628,6 +628,7 @@ function AreaChart({
   values,
   series,
   percentage = false,
+  compact = false,
 }: {
   values: Array<Record<string, string | number>>;
   series: Array<{
@@ -636,6 +637,7 @@ function AreaChart({
     color: string;
   }>;
   percentage?: boolean;
+  compact?: boolean;
 }) {
   const max = percentage
     ? 100
@@ -687,7 +689,9 @@ function AreaChart({
       <svg
         viewBox="0 0 600 210"
         preserveAspectRatio="none"
-        className="h-[200px] w-full overflow-visible sm:h-[240px]"
+        className={`w-full overflow-visible ${
+          compact ? "h-[150px] sm:h-[176px]" : "h-[200px] sm:h-[240px]"
+        }`}
         role="img"
         aria-label={
           percentage
@@ -881,7 +885,7 @@ export function SalesChartCard({
   const peakSales = Math.max(0, ...daily.map((item) => item.sales));
 
   return (
-    <section className={`${cardClass} h-full border-blue-100/80 bg-blue-50/40 dark:border-blue-500/15 dark:bg-blue-500/[0.03]`}>
+    <section className={`${cardClass} flex h-full flex-col border-blue-100/80 bg-blue-50/40 dark:border-blue-500/15 dark:bg-blue-500/[0.03]`}>
       <CardTitle
         title="Sales performance"
         subtitle="Daily sales · Last 7 days · Peak day = 100%"
@@ -894,22 +898,25 @@ export function SalesChartCard({
         <ErrorBlock message={error} />
       ) : (
         <>
-          <p className="mt-5 text-2xl font-bold text-slate-950 dark:text-white">
-            {formatMoney(total)}
-          </p>
+          <div className="mt-auto">
+            <p className="mt-5 text-2xl font-bold text-slate-950 dark:text-white">
+              {formatMoney(total)}
+            </p>
 
-          <AreaChart
-            values={daily.map((item) => ({
-              label: item.label,
-              sales: peakSales
-                ? Math.round((item.sales / peakSales) * 100)
-                : 0,
-            }))}
-            series={[
-              { key: "sales", label: "Sales", color: "#2563EB" },
-            ]}
-            percentage
-          />
+            <AreaChart
+              values={daily.map((item) => ({
+                label: item.label,
+                sales: peakSales
+                  ? Math.round((item.sales / peakSales) * 100)
+                  : 0,
+              }))}
+              series={[
+                { key: "sales", label: "Sales", color: "#2563EB" },
+              ]}
+              percentage
+              compact
+            />
+          </div>
         </>
       )}
     </section>
@@ -980,7 +987,7 @@ function FinanceDonut({
     <div
       role="img"
       aria-label={`Today's income is ${formatMoney(income)} and expenses are ${formatMoney(expenses)}`}
-      className="relative mx-auto my-2 h-48 w-48 sm:h-52 sm:w-52"
+      className="relative mx-auto my-1 h-40 w-40 sm:h-44 sm:w-44"
     >
       <ReactECharts
         option={option}
@@ -1015,7 +1022,7 @@ export function FinancialChartCard({
   );
 
   return (
-    <section className={`${cardClass} h-full border-orange-100/80 bg-orange-50/35 dark:border-orange-500/15 dark:bg-orange-500/[0.03]`}>
+    <section className={`${cardClass} flex h-full flex-col border-orange-100/80 bg-orange-50/35 dark:border-orange-500/15 dark:bg-orange-500/[0.03]`}>
       <CardTitle
         title="Today's breakdown"
         subtitle="Income and expenses"
@@ -1026,14 +1033,23 @@ export function FinancialChartCard({
         <LoadingBlock />
       ) : error ? (
         <ErrorBlock message={error} />
+      ) : totals.income === 0 && totals.expenses === 0 ? (
+        <div className="flex flex-1 flex-col justify-end pt-4">
+          <div
+            role="status"
+            className="mx-auto inline-flex items-center justify-center rounded-full border border-dashed border-orange-200 bg-white/70 px-4 py-2 text-xs font-medium text-slate-500 dark:border-orange-500/25 dark:bg-slate-900/40 dark:text-slate-400"
+          >
+            No income or expenses recorded today
+          </div>
+        </div>
       ) : (
-        <>
+        <div className="mt-auto">
           <FinanceDonut
             income={totals.income}
             expenses={totals.expenses}
           />
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-2 grid grid-cols-2 gap-3">
             <div>
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
@@ -1056,7 +1072,7 @@ export function FinancialChartCard({
               </p>
             </div>
           </div>
-        </>
+        </div>
       )}
     </section>
   );

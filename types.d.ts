@@ -600,3 +600,5 @@ export type ServiceQueue = Tables<"service_queues">;
 export type Service = Tables<"services">;
 export type ServiceSub = Tables<"service_sub">;
 export type KeepLive = Tables<"keep_live">;
+//### Today's breakdown
+//Income and expenses focu on this now is good but make th butto when thet isno pat come to the botto center sw that we see itisnow it not makw thwje the wholis cimb to the button an reci the hei so the it tjhe content isnide ans not leab  big padding at thed bottom and recu the heoh of the  sales perfomance to alwasy maytch ok and go the /user/que the quesu status that nightting keep the fapmisn segemt but reove thatnumber queue ther do not redner anu thiung in the ming kepp the chat for me and make the center to be samll as wjhat is ahe in the behgiing this is big ok an remievthat number ueues fo fix for me

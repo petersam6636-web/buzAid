@@ -67,7 +67,7 @@ export default function QueueStatusChart({ counts }: Props) {
         name: "Queue status",
         type: "pie",
         roseType: "area",
-        radius: ["24%", "76%"],
+        radius: ["34%", "78%"],
         center: ["50%", "50%"],
         padAngle: 4,
         avoidLabelOverlap: true,
@@ -100,20 +100,15 @@ export default function QueueStatusChart({ counts }: Props) {
   return (
     <DashboardCard
       title="Queue status"
-      description="Nightingale view of your queues by status"
+      description="Your queues grouped by status"
       icon={<PieChart size={19} />}
-      action={
-        <span className="rounded-full bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
-          {total} total
-        </span>
-      }
     >
       {total === 0 ? (
-        <div className="flex h-[230px] items-center justify-center text-center text-xs text-slate-400">
+        <div className="flex h-[190px] items-center justify-center text-center text-xs text-slate-400">
           No queue status data available yet.
         </div>
       ) : (
-        <div className="relative h-[210px] min-w-0 sm:h-[230px]">
+        <div className="h-[190px] min-w-0 sm:h-[210px]">
           <ReactECharts
             option={option}
             notMerge
@@ -124,17 +119,6 @@ export default function QueueStatusChart({ counts }: Props) {
               width: "100%",
             }}
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
-          >
-            <span className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {total.toLocaleString()}
-            </span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-              queues
-            </span>
-          </div>
         </div>
       )}
 
