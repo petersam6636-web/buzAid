@@ -18,6 +18,10 @@ type Props = {
 
 export default function QueueActivityChart({ data }: Props) {
   const total = data.reduce((sum, item) => sum + item.queues, 0);
+  const peak = Math.max(0, ...data.map((item) => item.queues));
+  const relativeActivity = data.map((item) =>
+    peak === 0 ? 0 : Math.round((item.queues / peak) * 100),
+  );
 
   const option = {
     animationDuration: 900,
@@ -31,6 +35,7 @@ export default function QueueActivityChart({ data }: Props) {
         color: "#FFFFFF",
         fontSize: 12,
       },
+      valueFormatter: (value: number) => `${value}% of busiest day`,
     },
 
     grid: {
@@ -64,11 +69,13 @@ export default function QueueActivityChart({ data }: Props) {
     yAxis: {
       type: "value",
       min: 0,
-      minInterval: 1,
+      max: 100,
+      interval: 25,
 
       axisLabel: {
         color: "#94A3B8",
         fontSize: 10,
+        formatter: (value: number) => `${value}%`,
       },
 
       axisLine: {
@@ -89,14 +96,14 @@ export default function QueueActivityChart({ data }: Props) {
 
     series: [
       {
-        name: "Queues",
+        name: "Relative activity",
         type: "line",
         smooth: true,
         showSymbol: true,
         symbol: "circle",
         symbolSize: 7,
 
-        data: data.map((item) => item.queues),
+        data: relativeActivity,
 
         lineStyle: {
           width: 3,
@@ -135,7 +142,7 @@ export default function QueueActivityChart({ data }: Props) {
   return (
     <DashboardCard
       title="Queue activity"
-      description="Your queue activity over time"
+      description="Daily queue volume relative to your busiest day"
       icon={<Activity size={19} />}
       action={
         <div className="flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
@@ -154,6 +161,7 @@ export default function QueueActivityChart({ data }: Props) {
             option={option}
             notMerge
             lazyUpdate
+            autoResize
             style={{
               height: "100%",
               width: "100%",

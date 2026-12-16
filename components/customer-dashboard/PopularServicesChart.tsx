@@ -19,7 +19,11 @@ type Props = {
 export default function PopularServicesChart({ data }: Props) {
   const sorted = [...data]
     .sort((a, b) => b.queueCount - a.queueCount)
-    .slice(0, 6);
+    .slice(0, 5);
+  const peak = sorted[0]?.queueCount ?? 0;
+  const relativeActivity = sorted.map((item) =>
+    peak === 0 ? 0 : Math.round((item.queueCount / peak) * 100),
+  );
 
   const option = {
     animationDuration: 900,
@@ -34,6 +38,7 @@ export default function PopularServicesChart({ data }: Props) {
       textStyle: {
         color: "#FFFFFF",
       },
+      valueFormatter: (value: number) => `${value}% of top service`,
     },
 
     grid: {
@@ -47,10 +52,12 @@ export default function PopularServicesChart({ data }: Props) {
     xAxis: {
       type: "value",
       min: 0,
-      minInterval: 1,
+      max: 100,
+      interval: 25,
       axisLabel: {
         color: "#94A3B8",
         fontSize: 10,
+        formatter: (value: number) => `${value}%`,
       },
       splitLine: {
         lineStyle: {
@@ -83,9 +90,9 @@ export default function PopularServicesChart({ data }: Props) {
 
     series: [
       {
-        name: "Queues",
+        name: "Relative activity",
         type: "bar",
-        data: sorted.map((item) => item.queueCount),
+        data: relativeActivity,
 
         barMaxWidth: 17,
 
@@ -110,7 +117,7 @@ export default function PopularServicesChart({ data }: Props) {
   return (
     <DashboardCard
       title="Popular services"
-      description="Services with the most queue activity"
+      description="Top five services relative to the most popular service"
       icon={<BarChart3 size={19} />}
     >
       {sorted.length === 0 ? (
@@ -123,6 +130,7 @@ export default function PopularServicesChart({ data }: Props) {
             option={option}
             notMerge
             lazyUpdate
+            autoResize
             style={{
               height: "100%",
               width: "100%",
