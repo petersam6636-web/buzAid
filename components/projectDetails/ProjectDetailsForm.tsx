@@ -476,7 +476,7 @@ export default function ProjectDetailsForm({
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 p-2 dark:bg-[#0B1220] md:p-6">
 
-      <div className="mb-6 w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
+      <div className="mb-6 w-full max-w-3xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
         {/* OPTION E HEADER */}
         <ProjectDetailsHeader />
@@ -491,7 +491,7 @@ export default function ProjectDetailsForm({
           />
 
           {/* STEP FORM */}
-          <div className="mx-auto mt-8 min-h-[330px] w-full max-w-md">
+          <div className="mx-auto mt-8 min-h-[330px] w-full max-w-lg">
 
             {currentStep === 0 && (
               <BasicInformationStep
@@ -536,7 +536,7 @@ export default function ProjectDetailsForm({
           {stepError && (
             <p
               role="alert"
-              className="mx-auto mt-4 max-w-md rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300"
+              className="mx-auto mt-4 max-w-lg rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300"
             >
               {stepError}
             </p>
@@ -545,14 +545,14 @@ export default function ProjectDetailsForm({
           {submitError && (
             <p
               role="alert"
-              className="mx-auto mt-4 max-w-md rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300"
+              className="mx-auto mt-4 max-w-lg rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600 dark:bg-red-500/10 dark:text-red-300"
             >
               {submitError}
             </p>
           )}
 
           {/* NAVIGATION */}
-          <div className="relative mx-auto mt-8 flex min-h-12 w-full max-w-md items-center justify-center border-t border-slate-100 pt-6 dark:border-slate-700">
+          <div className="relative mx-auto mt-8 flex min-h-12 w-full max-w-lg items-center justify-center border-t border-slate-100 pt-6 dark:border-slate-700">
 
             {/* BACK */}
             {currentStep > 0 && (
