@@ -65,7 +65,7 @@ async function BusinessRegistrationContent() {
   if (projectError) throw projectError;
 
   return (
-    <main className="relative min-h-[100svh] bg-slate-50 px-3 dark:bg-[#0B1220] sm:px-6">
+    <main className="relative min-h-[100svh] bg-slate-50 px-2 md:px-6 dark:bg-[#0B1220]">
       {project ? (
         <section className="mx-auto mt-12 max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-[#111C2E]">
           <h1 className="text-lg font-bold text-slate-900 dark:text-white">

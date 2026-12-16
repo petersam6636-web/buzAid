@@ -452,7 +452,7 @@ export default function ProjectDetailsForm({
 
   if (isCompleted) {
     return (
-      <main className="flex min-h-[100svh] items-center justify-center bg-slate-50 px-3 pt-3 pb-[calc(90px+env(safe-area-inset-bottom))] dark:bg-[#0B1220] sm:px-6 sm:pt-4 sm:pb-[calc(90px+env(safe-area-inset-bottom))]">
+      <main className="flex min-h-[100svh] items-center justify-center bg-slate-50 p-2 pb-[calc(90px+env(safe-area-inset-bottom))] dark:bg-[#0B1220] md:px-6 md:pt-4 md:pb-[calc(90px+env(safe-area-inset-bottom))]">
 
         <div className="w-full max-w-lg overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
@@ -474,7 +474,7 @@ export default function ProjectDetailsForm({
   // =====================================
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-3 py-10 dark:bg-[#0B1220] sm:px-6">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-2 dark:bg-[#0B1220] md:p-6">
 
       <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
@@ -482,7 +482,7 @@ export default function ProjectDetailsForm({
         <ProjectDetailsHeader />
 
         {/* FORM CONTENT */}
-        <div className="p-2.5 pb-6 sm:px-10 sm:pb-10 sm:pt-0">
+        <div className="p-[5px] pb-3 sm:px-5 sm:pb-5 sm:pt-0">
 
           {/* STEP PROGRESS */}
           <ProjectDetailsProgress

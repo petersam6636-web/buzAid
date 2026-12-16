@@ -2,9 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Monitor, Moon, Store, Sun, X } from "lucide-react";
+import {
+  ArrowRight,
+  LogOut,
+  Monitor,
+  Moon,
+  Store,
+  Sun,
+  X,
+} from "lucide-react";
 import { useApp } from "@/lib/useApp";
 import type { ThemePreference } from "@/lib/appContext";
+import { createClient } from "@/lib/supabase/client";
 
 const themeOptions: {
   value: ThemePreference;
@@ -20,6 +29,28 @@ export default function ProfilePage() {
   const { theme, setTheme } = useApp();
   const router = useRouter();
   const [showBusinessDialog, setShowBusinessDialog] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+
+  const handleSignOut = async () => {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
+    setSignOutError("");
+
+    try {
+      const { error } = await createClient().auth.signOut();
+      if (error) throw error;
+
+      router.replace("/register");
+      router.refresh();
+    } catch (error) {
+      setSignOutError(
+        error instanceof Error ? error.message : "The sign-out request failed.",
+      );
+      setIsSigningOut(false);
+    }
+  };
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 pb-28 pt-12">
@@ -97,6 +128,40 @@ export default function ProfilePage() {
             </button>
           </div>
         </div>
+      </section>
+
+      <section
+        aria-labelledby="account-session-heading"
+        className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#111C2E]"
+      >
+        <h2
+          id="account-session-heading"
+          className="text-base font-semibold text-slate-900 dark:text-slate-100"
+        >
+          Account
+        </h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Sign out of your Buzaid account on this device.
+        </p>
+
+        {signOutError && (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"
+          >
+            Could not sign out: {signOutError}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={isSigningOut}
+          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <LogOut size={16} />
+          {isSigningOut ? "Signing out..." : "Sign out"}
+        </button>
       </section>
 
       {showBusinessDialog && (
