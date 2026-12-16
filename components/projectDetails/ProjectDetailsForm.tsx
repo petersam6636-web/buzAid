@@ -400,20 +400,6 @@ export default function ProjectDetailsForm({
     };
     const logoPath = `${userId}/${crypto.randomUUID()}.${logoExtensionByType[logoFile.type]}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from("attachments")
-      .upload(logoPath, logoFile, {
-        cacheControl: "3600",
-        contentType: logoFile.type,
-        upsert: false,
-      });
-
-    if (uploadError) {
-      setSubmitError(`Could not upload your business logo: ${uploadError.message}`);
-      setIsSubmitting(false);
-      return;
-    }
-
     const projectData: ProjectDetailsSubmission = {
       user_id: userId,
 
@@ -449,6 +435,17 @@ export default function ProjectDetailsForm({
     };
 
     try {
+      const { error: uploadError } = await supabase.storage
+        .from("attachments")
+        .upload(logoPath, logoFile, {
+          cacheControl: "3600",
+          contentType: logoFile.type,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        throw new Error(`Could not upload your business logo: ${uploadError.message}`);
+      }
 
       // =================================
       // 1. SAVE PROJECT

@@ -19,7 +19,7 @@ import {
   FinancialActionsCard,
   BusinessProfileCard,
   FinanceActionDialogs,
-} from "./cards/FinanceCards";
+} from "./FinanceCards";
 
 import type { BusinessDebtsRow } from "@/types/database";
 
