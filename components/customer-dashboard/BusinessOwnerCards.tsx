@@ -44,7 +44,11 @@ export function DailyOperationsCard({
   const chartData = metrics.map((metric) => ({
     name: metric.name,
     count: metric.value,
-    value: peak === 0 ? 0 : Math.round((metric.value / peak) * 100),
+    percent: peak === 0 ? 0 : Math.round((metric.value / peak) * 100),
+    value: [
+      metric.name,
+      peak === 0 ? 0 : Math.round((metric.value / peak) * 100),
+    ],
     itemStyle: { color: metric.color },
   }));
 
@@ -57,27 +61,42 @@ export function DailyOperationsCard({
       textStyle: { color: "#FFFFFF", fontSize: 11 },
       formatter: (params: {
         name: string;
-        value: number;
-        data: { count: number };
-      }) =>
-        `${params.name}: ${params.data.count} (${params.value}% of highest count)`,
+        value: unknown;
+        data: unknown;
+      } | {
+        name: string;
+        value: unknown;
+        data: unknown;
+      }[]) => {
+        const point = Array.isArray(params) ? params[0] : params;
+        if (!point) return "";
+
+        const rawData = point.data;
+        const count =
+          typeof rawData === "object" &&
+          rawData !== null &&
+          "count" in rawData &&
+          typeof rawData.count === "number"
+            ? rawData.count
+            : 0;
+        const rawValue = Array.isArray(point.value)
+          ? point.value[1]
+          : point.value;
+        const percent = typeof rawValue === "number" ? rawValue : 0;
+
+        return `${point.name}: ${count} (${percent}% of highest count)`;
+      },
     },
     polar: {
-      radius: ["18%", "76%"],
+      radius: ["24%", "78%"],
     },
     angleAxis: {
-      type: "category",
-      data: metrics.map((metric) => metric.name),
-      startAngle: 90,
-      axisLabel: { show: false },
-      axisLine: { show: false },
-      axisTick: { show: false },
-    },
-    radiusAxis: {
       type: "value",
       min: 0,
       max: 100,
       interval: 25,
+      startAngle: 90,
+      clockwise: true,
       axisLabel: {
         color: "#94A3B8",
         fontSize: 9,
@@ -87,8 +106,20 @@ export function DailyOperationsCard({
       axisTick: { show: false },
       splitLine: {
         lineStyle: {
-          color: "rgba(148,163,184,0.16)",
+          color: "rgba(148,163,184,0.12)",
           type: "dashed",
+        },
+      },
+    },
+    radiusAxis: {
+      type: "category",
+      data: metrics.map((metric) => metric.name),
+      axisLabel: { show: false },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: {
+        lineStyle: {
+          color: "rgba(148,163,184,0.16)",
         },
       },
     },
@@ -98,7 +129,7 @@ export function DailyOperationsCard({
         type: "bar",
         coordinateSystem: "polar",
         roundCap: true,
-        barWidth: 18,
+        barWidth: 12,
         showBackground: true,
         backgroundStyle: {
           color: "rgba(148,163,184,0.10)",
@@ -111,7 +142,7 @@ export function DailyOperationsCard({
   return (
     <DashboardCard
       title="Today at a glance"
-      description="Daily activity relative to today's highest count"
+      description="Daily activity scaled to a 100% maximum"
       icon={<BriefcaseBusiness size={19} />}
       action={
         <Link
@@ -146,7 +177,7 @@ export function DailyOperationsCard({
               {metric.value.toLocaleString()}
             </span>
             <span className="shrink-0 text-[10px] font-bold text-slate-900 dark:text-white">
-              {chartData[index].value}%
+              {chartData[index].percent}%
             </span>
           </div>
         ))}
