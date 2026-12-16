@@ -32,7 +32,7 @@ export default function ProjectSuccess({
   }, [router, loginUserId]);
 
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-5 text-center sm:px-6 sm:py-6">
+    <div className="mx-auto flex w-full max-w-xs flex-col items-center justify-center px-4 py-5 text-center sm:px-6 sm:py-6">
 
       <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
 

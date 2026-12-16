@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ArrowLeft } from "lucide-react";
 
 import ProjectRegistrationForm from "@/components/projectDetails/ProjectRegistrationForm";
 import { createClient } from "@/lib/supabase/server";
@@ -65,7 +66,7 @@ async function BusinessRegistrationContent() {
   if (projectError) throw projectError;
 
   return (
-    <main className="min-h-[100svh] bg-slate-50 px-3 dark:bg-[#0B1220] sm:px-6">
+    <main className="relative min-h-[100svh] bg-slate-50 px-3 dark:bg-[#0B1220] sm:px-6">
       {project ? (
         <section className="mx-auto mt-12 max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-[#111C2E]">
           <h1 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -82,7 +83,16 @@ async function BusinessRegistrationContent() {
           </Link>
         </section>
       ) : (
-        <ProjectRegistrationForm userId={user.id} />
+        <>
+          <Link
+            href="/profile"
+            className="absolute left-3 top-2 z-20 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 px-3 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-blue-200 hover:text-blue-600 dark:border-slate-700 dark:bg-[#111C2E]/95 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-300"
+          >
+            <ArrowLeft size={14} />
+            Back to settings
+          </Link>
+          <ProjectRegistrationForm userId={user.id} />
+        </>
       )}
     </main>
   );
