@@ -39,6 +39,7 @@ import {
   getDailyFinancials,
   getDailySales,
   getDebtBalance,
+  getTodayFinancialTotals,
 } from "./finance-utils";
 
 import { useFinanceRevision } from "./FinanceRealtimeProvider";
@@ -179,9 +180,15 @@ function MetricCard({
     red: "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400",
     orange: "bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400",
   };
+  const surfaces = {
+    blue: "border-blue-100/80 bg-blue-50/60 dark:border-blue-500/20 dark:bg-blue-500/[0.06]",
+    green: "border-green-100/80 bg-green-50/60 dark:border-green-500/20 dark:bg-green-500/[0.06]",
+    red: "border-red-100/80 bg-red-50/60 dark:border-red-500/20 dark:bg-red-500/[0.06]",
+    orange: "border-orange-100/80 bg-orange-50/60 dark:border-orange-500/20 dark:bg-orange-500/[0.06]",
+  };
 
   return (
-    <div className={`${cardClass} flex min-h-40 flex-col justify-between`}>
+    <div className={`flex h-full min-h-40 flex-col justify-between rounded-2xl border p-4 shadow-sm sm:p-5 ${surfaces[color]}`}>
       <div className="flex items-center justify-between gap-2">
         <p className={mutedClass}>{title}</p>
 
@@ -533,6 +540,59 @@ function AreaChart({
   );
 }
 
+export function DailyFinanceCard({
+  projectId,
+  metric,
+}: {
+  projectId: string;
+  metric: "sales" | "income" | "expenses";
+}) {
+  const { data, loading, error } = useLedger(projectId);
+  const totals = useMemo(
+    () => getTodayFinancialTotals(data ?? []),
+    [data],
+  );
+
+  const config = {
+    sales: {
+      title: "Sales today",
+      subtitle: "Sales recorded today",
+      icon: ShoppingBag,
+      color: "blue" as const,
+    },
+    income: {
+      title: "Income today",
+      subtitle: "Other income recorded today",
+      icon: Banknote,
+      color: "green" as const,
+    },
+    expenses: {
+      title: "Expenses today",
+      subtitle: "Business spending recorded today",
+      icon: TrendingDown,
+      color: "red" as const,
+    },
+  }[metric];
+
+  return (
+    <div className="h-full">
+      {loading ? (
+        <div className={cardClass}><LoadingBlock /></div>
+      ) : error ? (
+        <div className={cardClass}><ErrorBlock message={error} /></div>
+      ) : (
+        <MetricCard
+          title={config.title}
+          value={formatMoney(totals[metric])}
+          subtitle={config.subtitle}
+          icon={config.icon}
+          color={config.color}
+        />
+      )}
+    </div>
+  );
+}
+
 // =====================================================
 // 6. SALES CHART
 // =====================================================
@@ -552,7 +612,7 @@ export function SalesChartCard({
   );
 
   return (
-    <section className={`${cardClass} h-full`}>
+    <section className={`${cardClass} h-full border-blue-100/80 bg-blue-50/40 dark:border-blue-500/15 dark:bg-blue-500/[0.03]`}>
       <CardTitle
         title="Sales performance"
         subtitle="Daily sales · Last 7 days"
@@ -596,20 +656,27 @@ function FinanceDonut({
   const radius = 70;
   const circumference = 2 * Math.PI * radius;
   const arc = circumference * 0.75;
+  const startGap = 7;
+  const endGap = 7;
 
-  const total = revenue + expenses;
+  const positiveRevenue = Math.max(0, revenue);
+  const positiveExpenses = Math.max(0, expenses);
+  const total = positiveRevenue + positiveExpenses;
+  const segmentGap =
+    positiveRevenue > 0 && positiveExpenses > 0 ? 6 : 0;
+  const visibleArc = arc - startGap - segmentGap - endGap;
 
   const revenueLength =
-    total > 0 ? (revenue / total) * arc : 0;
+    total > 0 ? (positiveRevenue / total) * visibleArc : 0;
 
   const expenseLength =
-    total > 0 ? (expenses / total) * arc : 0;
+    total > 0 ? (positiveExpenses / total) * visibleArc : 0;
 
   return (
-    <div className="relative mx-auto h-52 w-52">
+    <div className="relative mx-auto my-2 h-48 w-48 sm:h-52 sm:w-52">
       <svg
         viewBox="0 0 180 180"
-        className="h-full w-full -rotate-[135deg]"
+        className="h-full w-full rotate-[135deg]"
       >
         <circle
           cx="90"
@@ -633,6 +700,8 @@ function FinanceDonut({
               stroke="#2563EB"
               strokeWidth="17"
               strokeDasharray={`${revenueLength} ${circumference - revenueLength}`}
+              strokeDashoffset={-startGap}
+              strokeLinecap="round"
             />
 
             <circle
@@ -643,7 +712,8 @@ function FinanceDonut({
               stroke="#EF4444"
               strokeWidth="17"
               strokeDasharray={`${expenseLength} ${circumference - expenseLength}`}
-              strokeDashoffset={-revenueLength}
+              strokeDashoffset={-(startGap + revenueLength + segmentGap)}
+              strokeLinecap="round"
             />
           </>
         )}
@@ -674,7 +744,7 @@ export function FinancialChartCard({
   const daily = getDailyFinancials(data ?? []);
 
   return (
-    <section className={`${cardClass} h-full`}>
+    <section className={`${cardClass} h-full border-red-100/80 bg-red-50/35 dark:border-red-500/15 dark:bg-red-500/[0.03]`}>
       <CardTitle
         title="Financial overview"
         subtitle="Revenue and expenses"

@@ -58,6 +58,39 @@ export function calculateFinance(
   };
 }
 
+export function getTodayFinancialTotals(
+  records: BusinessLedgerRow[],
+) {
+  const today = new Date();
+  const todayKey = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  return records.reduce(
+    (totals, record) => {
+      const date = new Date(record.created_at);
+      if (Number.isNaN(date.getTime())) return totals;
+
+      const recordKey = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+      ].join("-");
+      if (recordKey !== todayKey) return totals;
+
+      const amount = Number(record.amount);
+      if (record.type === "sale") totals.sales += amount;
+      if (record.type === "income") totals.income += amount;
+      if (record.type === "expense") totals.expenses += amount;
+
+      return totals;
+    },
+    { sales: 0, income: 0, expenses: 0 },
+  );
+}
+
 export function getLastSevenDays() {
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date();

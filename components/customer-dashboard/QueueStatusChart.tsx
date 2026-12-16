@@ -67,11 +67,14 @@ export default function QueueStatusChart({ counts }: Props) {
         name: "Queue status",
         type: "pie",
         roseType: "area",
-        radius: [0, "78%"],
+        radius: ["24%", "76%"],
         center: ["50%", "50%"],
+        padAngle: 4,
         avoidLabelOverlap: true,
         itemStyle: {
-          borderWidth: 0,
+          borderColor: "transparent",
+          borderWidth: 4,
+          borderRadius: 5,
         },
 
         label: {
@@ -110,16 +113,28 @@ export default function QueueStatusChart({ counts }: Props) {
           No queue status data available yet.
         </div>
       ) : (
-        <div className="h-[210px] min-w-0 sm:h-[230px]">
+        <div className="relative h-[210px] min-w-0 sm:h-[230px]">
           <ReactECharts
             option={option}
             notMerge
             lazyUpdate
+            autoResize
             style={{
               height: "100%",
               width: "100%",
             }}
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+          >
+            <span className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {total.toLocaleString()}
+            </span>
+            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              queues
+            </span>
+          </div>
         </div>
       )}
 

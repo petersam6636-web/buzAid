@@ -2,21 +2,17 @@
 "use client";
 
 import { useState } from "react";
+import { HandCoins, Plus } from "lucide-react";
 
 import { FinanceRealtimeProvider } from "./FinanceRealtimeProvider";
 
 import {
-  TotalRevenueCard,
-  NetProfitCard,
-  TotalExpensesCard,
-  OutstandingDebtCard,
-  DebtCollectedCard,
+  DailyFinanceCard,
   SalesChartCard,
   FinancialChartCard,
   RecentTransactionsCard,
   CustomerDebtsCard,
   RecentDebtPaymentsCard,
-  FinancialActionsCard,
   BusinessProfileCard,
   FinanceActionDialogs,
 } from "./FinanceCards";
@@ -36,89 +32,92 @@ function DashboardContent({
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <main className="min-h-screen px-2.5 pb-28 pt-4 sm:px-4 sm:pt-6 lg:px-6 lg:pb-12">
+        <div className="mx-auto w-full max-w-[1600px]">
+          <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
+                BUZAID BUSINESS DASHBOARD
+              </div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+                Financial overview
+              </h1>
+              <p className="mt-1.5 max-w-xl text-sm text-slate-500 dark:text-slate-400">
+                Monitor sales, profits, expenses and customer debts.
+              </p>
+            </div>
 
-        {/* HEADER */}
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 pr-4 text-xs font-medium text-slate-600 shadow-sm dark:border-slate-800 dark:bg-[#101827] dark:text-slate-300">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+              </span>
+              Live financial updates
+            </div>
+          </header>
 
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
-              BUZAID BUSINESS MANAGEMENT
-            </p>
-
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-              Financial Overview
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Monitor sales, profits, expenses and customer debts.
-            </p>
+          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setCapitalOpen(true)}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B1220]"
+            >
+              <Plus size={15} />
+              Add capital
+            </button>
+            <button
+              type="button"
+              onClick={() => setDebtOpen(true)}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 text-xs font-semibold text-orange-700 shadow-sm transition hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-500/25 dark:bg-[#101827] dark:text-orange-300 dark:hover:bg-orange-500/10 dark:focus-visible:ring-offset-[#0B1220]"
+            >
+              <HandCoins size={15} />
+              Create debt
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
-            </span>
-            Live financial updates
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12 xl:gap-6">
+            <section
+              aria-label="Financial summary"
+              className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-2 lg:grid-cols-3 xl:col-span-12 xl:grid-cols-12 xl:gap-5"
+            >
+              <div className="min-w-0 xl:col-span-4">
+                <DailyFinanceCard projectId={projectId} metric="sales" />
+              </div>
+              <div className="min-w-0 xl:col-span-4">
+                <DailyFinanceCard projectId={projectId} metric="income" />
+              </div>
+              <div className="min-w-0 xl:col-span-4">
+                <DailyFinanceCard projectId={projectId} metric="expenses" />
+              </div>
+            </section>
+
+            <div className="min-w-0 md:col-span-2 xl:col-span-8">
+              <SalesChartCard projectId={projectId} />
+            </div>
+            <div className="min-w-0 xl:col-span-4">
+              <FinancialChartCard projectId={projectId} />
+            </div>
+
+            <div className="min-w-0 md:col-span-2 xl:col-span-8">
+              <RecentTransactionsCard projectId={projectId} />
+            </div>
+            <div className="min-w-0 xl:col-span-4">
+              <BusinessProfileCard projectId={projectId} />
+            </div>
+
+            <div className="min-w-0 md:col-span-2 xl:col-span-7">
+              <CustomerDebtsCard
+                projectId={projectId}
+                onRecordPayment={setSelectedDebt}
+              />
+            </div>
+            <div className="min-w-0 xl:col-span-5">
+              <RecentDebtPaymentsCard projectId={projectId} />
+            </div>
+
           </div>
         </div>
-
-        {/* FINANCIAL SUMMARY */}
-
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <TotalRevenueCard projectId={projectId} />
-
-          <NetProfitCard projectId={projectId} />
-
-          <TotalExpensesCard projectId={projectId} />
-
-          <OutstandingDebtCard projectId={projectId} />
-
-          <DebtCollectedCard projectId={projectId} />
-        </section>
-
-        {/* CHARTS */}
-
-        <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-          <div className="xl:col-span-3">
-            <SalesChartCard projectId={projectId} />
-          </div>
-
-          <div className="xl:col-span-2">
-            <FinancialChartCard projectId={projectId} />
-          </div>
-        </section>
-
-        {/* ACTIVITY AND BUSINESS PROFILE */}
-
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <RecentTransactionsCard projectId={projectId} />
-
-          <BusinessProfileCard projectId={projectId} />
-        </section>
-
-        {/* CUSTOMER DEBTS AND PAYMENTS */}
-
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <CustomerDebtsCard
-            projectId={projectId}
-            onRecordPayment={setSelectedDebt}
-          />
-
-          <RecentDebtPaymentsCard projectId={projectId} />
-        </section>
-
-        {/* QUICK ACTIONS */}
-
-        <section>
-          <FinancialActionsCard
-            projectId={projectId}
-            onAddCapital={() => setCapitalOpen(true)}
-            onCreateDebt={() => setDebtOpen(true)}
-          />
-        </section>
-      </div>
+      </main>
 
       {/* DIALOGS */}
 
