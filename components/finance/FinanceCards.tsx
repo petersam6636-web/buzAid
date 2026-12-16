@@ -950,8 +950,8 @@ function FinanceDonut({
       {
         name: "Today's income and expenses",
         type: "pie",
-        startAngle: 135,
-        endAngle: -135,
+        startAngle: 45,
+        endAngle: -225,
         clockwise: true,
         radius: ["68%", "86%"],
         center: ["50%", "50%"],

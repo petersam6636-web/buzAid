@@ -1,5 +1,5 @@
-import SectionPlaceholder from "@/components/SectionPlaceholder";
+import ServicesManagement from "@/components/user-services/ServicesManagement";
 
 export default function UserProductPage() {
-  return <SectionPlaceholder title="Services" />;
+  return <ServicesManagement />;
 }

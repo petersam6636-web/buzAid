@@ -67,7 +67,7 @@ export default function QueueStatusChart({ counts }: Props) {
         name: "Queue status",
         type: "pie",
         roseType: "area",
-        radius: ["34%", "78%"],
+        radius: ["11%", "78%"],
         center: ["50%", "50%"],
         padAngle: 4,
         avoidLabelOverlap: true,
