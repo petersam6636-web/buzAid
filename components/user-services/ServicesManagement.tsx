@@ -93,34 +93,10 @@ function ServiceImageField({
   onChange: (file: File | null) => void;
   label: string;
 }) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
   return (
     <label className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 px-3 py-2.5 text-left transition hover:border-blue-400 hover:bg-blue-50/60 dark:border-slate-700 dark:hover:border-blue-500/60 dark:hover:bg-blue-500/5">
       <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-        {previewUrl ? (
-          <Image
-            src={previewUrl}
-            alt=""
-            fill
-            unoptimized
-            sizes="48px"
-            className="object-cover"
-          />
-        ) : (
-          <ImagePlus size={19} aria-hidden="true" />
-        )}
+        <ImagePlus size={19} aria-hidden="true" />
       </span>
       <span className="min-w-0">
         <span className="block text-xs font-semibold text-slate-800 dark:text-slate-100">
@@ -228,8 +204,6 @@ export default function ServicesManagement() {
     if (!projectId) return;
 
     let active = true;
-    setListStatus("loading");
-    setListError("");
 
     const loadServices = async () => {
       try {
@@ -467,7 +441,7 @@ export default function ServicesManagement() {
           .insert(
             optionRows.map((option) => ({
               ...option,
-              service_id: createdServiceId,
+              service_id: service.id,
             })),
           );
         if (error) throw error;
@@ -477,6 +451,7 @@ export default function ServicesManagement() {
       setDraft(createEmptyDraft());
       setStep(0);
       setIsAdding(false);
+      setListStatus("loading");
       setReloadKey((current) => current + 1);
     } catch (error) {
       const cleanupErrors: string[] = [];
@@ -583,7 +558,11 @@ export default function ServicesManagement() {
               </p>
               <button
                 type="button"
-                onClick={() => setReloadKey((current) => current + 1)}
+                onClick={() => {
+                  setListError("");
+                  setListStatus("loading");
+                  setReloadKey((current) => current + 1);
+                }}
                 className={`${secondaryButtonClass} mt-4`}
               >
                 Try again
