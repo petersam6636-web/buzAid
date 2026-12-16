@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -14,6 +15,11 @@ import type {
   QueueCustomerPreview,
 } from "./types";
 
+const ReactECharts = dynamic(
+  () => import("echarts-for-react"),
+  { ssr: false },
+);
+
 function formatAmount(value: number) {
   return value.toLocaleString("en-GH", {
     minimumFractionDigits: 2,
@@ -26,10 +32,84 @@ export function DailyOperationsCard({
 }: {
   summary: BusinessOperationsSummary;
 }) {
+  const metrics = [
+    { name: "Joined today", value: summary.queuesToday, color: "#3B82F6" },
+    { name: "Served today", value: summary.servedToday, color: "#10B981" },
+    { name: "Waiting now", value: summary.waiting, color: "#F59E0B" },
+    { name: "Called now", value: summary.called, color: "#8B5CF6" },
+  ];
+  const peak = Math.max(0, ...metrics.map((metric) => metric.value));
+  const chartData = metrics.map((metric) => ({
+    name: metric.name,
+    count: metric.value,
+    value: peak === 0 ? 0 : Math.round((metric.value / peak) * 100),
+    itemStyle: { color: metric.color },
+  }));
+
+  const option = {
+    animationDuration: 700,
+    tooltip: {
+      trigger: "item",
+      backgroundColor: "#0F172A",
+      borderWidth: 0,
+      textStyle: { color: "#FFFFFF", fontSize: 11 },
+      formatter: (params: {
+        name: string;
+        value: number;
+        data: { count: number };
+      }) =>
+        `${params.name}: ${params.data.count} (${params.value}% of highest count)`,
+    },
+    polar: {
+      radius: ["18%", "76%"],
+    },
+    angleAxis: {
+      type: "category",
+      data: metrics.map((metric) => metric.name),
+      startAngle: 90,
+      axisLabel: { show: false },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    radiusAxis: {
+      type: "value",
+      min: 0,
+      max: 100,
+      interval: 25,
+      axisLabel: {
+        color: "#94A3B8",
+        fontSize: 9,
+        formatter: (value: number) => `${value}%`,
+      },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: {
+        lineStyle: {
+          color: "rgba(148,163,184,0.16)",
+          type: "dashed",
+        },
+      },
+    },
+    series: [
+      {
+        name: "Daily operations",
+        type: "bar",
+        coordinateSystem: "polar",
+        roundCap: true,
+        barWidth: 18,
+        showBackground: true,
+        backgroundStyle: {
+          color: "rgba(148,163,184,0.10)",
+        },
+        data: chartData,
+      },
+    ],
+  };
+
   return (
     <DashboardCard
       title="Today at a glance"
-      description="Queue progress across your business today"
+      description="Daily activity relative to today's highest count"
       icon={<BriefcaseBusiness size={19} />}
       action={
         <Link
@@ -41,11 +121,33 @@ export function DailyOperationsCard({
         </Link>
       }
     >
-      <div className="grid grid-cols-2 gap-2">
-        <Metric label="Joined today" value={summary.queuesToday} />
-        <Metric label="Served today" value={summary.servedToday} />
-        <Metric label="Waiting now" value={summary.waiting} />
-        <Metric label="Called" value={summary.called} />
+      <div className="h-[210px] min-w-0 sm:h-[230px]">
+        <ReactECharts
+          option={option}
+          notMerge
+          lazyUpdate
+          autoResize
+          style={{ height: "100%", width: "100%" }}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+        {metrics.map((metric, index) => (
+          <div key={metric.name} className="flex min-w-0 items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: metric.color }}
+            />
+            <span className="min-w-0 flex-1 truncate text-[10px] text-slate-500 dark:text-slate-400">
+              {metric.name}
+            </span>
+            <span className="shrink-0 text-[9px] tabular-nums text-slate-400 dark:text-slate-500">
+              {metric.value.toLocaleString()}
+            </span>
+            <span className="shrink-0 text-[10px] font-bold text-slate-900 dark:text-white">
+              {chartData[index].value}%
+            </span>
+          </div>
+        ))}
       </div>
     </DashboardCard>
   );

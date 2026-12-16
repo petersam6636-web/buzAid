@@ -911,10 +911,9 @@ export default function CustomerDashboardLive() {
         const business = isBusinessDashboard ? await loadProject() : null;
         const refreshQueue = () => {
           if (business) {
-            void Promise.all([
-              loadPeople(true),
-              loadCustomers(true),
-            ]);
+            void loadPeople(true).then(() =>
+              Promise.all([loadCustomers(true), loadServices(true)]),
+            );
             scheduleRefresh();
           } else {
             scheduleRefresh();
@@ -935,6 +934,70 @@ export default function CustomerDashboardLive() {
             },
             refreshQueue,
           );
+        queueChannel = queueChannel
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "messages",
+            },
+            scheduleRefresh,
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "conversation_members",
+              filter: `user_id=eq.${userId}`,
+            },
+            scheduleRefresh,
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "roles",
+              filter: `user_id=eq.${userId}`,
+            },
+            scheduleRefresh,
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "project",
+              ...(business ? { filter: `id=eq.${business.id}` } : {}),
+            },
+            scheduleRefresh,
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "services",
+              ...(business
+                ? { filter: `project_id=eq.${business.id}` }
+                : {}),
+            },
+            business ? refreshQueue : scheduleRefresh,
+          );
+        if (!business) {
+          queueChannel = queueChannel.on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "saved_businesses",
+              filter: `user_id=eq.${userId}`,
+            },
+            scheduleRefresh,
+          );
+        }
         if (business) {
           queueChannel = queueChannel.on(
             "postgres_changes",

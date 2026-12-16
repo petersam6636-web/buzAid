@@ -27,7 +27,8 @@ function isRouteOrChild(pathname: string, route: string) {
 
 export default function UserNavigation() {
   const pathname = usePathname();
-  const { project, inbox, loadInbox } = useUserWorkspace();
+  const { project, inbox, inboxRealtimeError, loadInbox } =
+    useUserWorkspace();
   const [pendingNavigation, setPendingNavigation] = useState<{
     pathname: string;
     href: string;
@@ -111,6 +112,14 @@ export default function UserNavigation() {
 
         <section className="mt-auto pt-8" aria-label="Unread inbox messages">
           <div className="rounded-2xl border border-white/20 bg-blue-700/80 p-3 shadow-inner shadow-blue-950/10">
+            {inboxRealtimeError && (
+              <p
+                role="status"
+                className="mb-3 rounded-lg bg-amber-400/15 px-2.5 py-2 text-[11px] text-amber-100"
+              >
+                {inboxRealtimeError}
+              </p>
+            )}
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white">
                 <Inbox size={16} aria-hidden="true" />

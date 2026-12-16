@@ -68,7 +68,8 @@ type UserWorkspaceContextValue = {
   people: LoadState<UserQueuePerson[]>;
   customers: LoadState<UserCustomer[]>;
   inbox: LoadState<InboxPreview>;
-  loadServices: () => Promise<void>;
+  inboxRealtimeError: string | null;
+  loadServices: (force?: boolean) => Promise<void>;
   loadPeople: (force?: boolean) => Promise<void>;
   loadCustomers: (force?: boolean) => Promise<void>;
   loadInbox: () => Promise<void>;
@@ -117,6 +118,9 @@ export function UserWorkspaceProvider({
   );
   const [inbox, setInbox] = useState<LoadState<InboxPreview>>(
     idleState({ messages: [], unreadCount: 0 }),
+  );
+  const [inboxRealtimeError, setInboxRealtimeError] = useState<string | null>(
+    null,
   );
 
   const clientRef = useRef<ReturnType<typeof createClient> | null>(null);
@@ -190,7 +194,8 @@ export function UserWorkspaceProvider({
     return request;
   }, [getClient, userId]);
 
-  const loadServices = useCallback(async () => {
+  const loadServices = useCallback(async (force = false) => {
+    if (force) servicesLoadedRef.current = false;
     if (servicesLoadedRef.current) return;
     if (servicesRequestRef.current) return servicesRequestRef.current;
 
@@ -332,7 +337,8 @@ export function UserWorkspaceProvider({
     return request;
   }, [getClient, loadPeople]);
 
-  const loadInbox = useCallback(async () => {
+  const loadInbox = useCallback(async (force = false) => {
+    if (force) inboxLoadedRef.current = false;
     if (inboxLoadedRef.current) return;
     if (inboxRequestRef.current) return inboxRequestRef.current;
 
@@ -423,9 +429,58 @@ export function UserWorkspaceProvider({
   }, [getClient, userId]);
 
   useEffect(() => {
+    let active = true;
+    let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
+    const client = getClient();
+    const refreshInbox = () => {
+      if (refreshTimeout) clearTimeout(refreshTimeout);
+      refreshTimeout = setTimeout(() => {
+        if (active) void loadInbox(true);
+      }, 120);
+    };
+    const channel = client
+      .channel(`user-workspace-inbox-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "messages",
+        },
+        refreshInbox,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "conversation_members",
+          filter: `user_id=eq.${userId}`,
+        },
+        refreshInbox,
+      )
+      .subscribe((status) => {
+        if (!active) return;
+        if (status === "SUBSCRIBED") {
+          setInboxRealtimeError(null);
+        } else if (
+          status === "CHANNEL_ERROR" ||
+          status === "TIMED_OUT" ||
+          status === "CLOSED"
+        ) {
+          setInboxRealtimeError("Live inbox updates are unavailable right now.");
+        }
+      });
+
     void loadProject();
     void loadInbox();
-  }, [loadInbox, loadProject]);
+
+    return () => {
+      active = false;
+      if (refreshTimeout) clearTimeout(refreshTimeout);
+      void client.removeChannel(channel);
+    };
+  }, [getClient, loadInbox, loadProject, userId]);
 
   return (
     <UserWorkspaceContext.Provider
@@ -435,6 +490,7 @@ export function UserWorkspaceProvider({
         people,
         customers,
         inbox,
+        inboxRealtimeError,
         loadServices,
         loadPeople,
         loadCustomers,

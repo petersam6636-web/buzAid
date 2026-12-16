@@ -26,7 +26,7 @@ export default function ProjectSuccess({
       router.replace(
         `/user?id=${encodeURIComponent(loginUserId)}`
       );
-    }, 3000);
+    }, 2000);
 
     return () => clearTimeout(timeout);
   }, [router, loginUserId]);

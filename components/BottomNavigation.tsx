@@ -14,6 +14,7 @@ const navigationItems = [
 ];
 
 const hiddenRouteRoots = ["/register", "/forget", "/auth", "/admin", "/user"];
+const alwaysVisibleRouteRoots = ["/settings"];
 
 function isRouteOrChild(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
@@ -21,6 +22,9 @@ function isRouteOrChild(pathname: string, route: string) {
 
 export default function BottomNavigation() {
   const pathname = usePathname();
+  const alwaysVisible = alwaysVisibleRouteRoots.some((route) =>
+    isRouteOrChild(pathname, route)
+  );
   const [navigationVisibility, setNavigationVisibility] = useState({
     pathname: "",
     isVisible: true,
@@ -31,12 +35,16 @@ export default function BottomNavigation() {
   } | null>(null);
   const visibilityRef = useRef(navigationVisibility);
   const isVisible =
-    navigationVisibility.pathname === pathname
+    alwaysVisible ||
+    (navigationVisibility.pathname === pathname
       ? navigationVisibility.isVisible
-      : true;
+      : true);
 
   useEffect(() => {
-    if (hiddenRouteRoots.some((route) => isRouteOrChild(pathname, route))) {
+    if (
+      hiddenRouteRoots.some((route) => isRouteOrChild(pathname, route)) ||
+      alwaysVisibleRouteRoots.some((route) => isRouteOrChild(pathname, route))
+    ) {
       return;
     }
 
@@ -78,9 +86,15 @@ export default function BottomNavigation() {
     pendingNavigation?.pathname === pathname
       ? pendingNavigation.href
       : pathname;
-  const activeIndex = navigationItems.findIndex((item) =>
+  const currentIndex = navigationItems.findIndex((item) =>
     isRouteOrChild(activePathname, item.href)
   );
+  const activeIndex =
+    currentIndex >= 0
+      ? currentIndex
+      : isRouteOrChild(activePathname, "/settings")
+        ? navigationItems.findIndex((item) => item.name === "Profile")
+        : -1;
   const activeItem = navigationItems[activeIndex];
   const ActiveIcon = activeItem?.icon;
 
