@@ -116,7 +116,7 @@ export function getTodayFinancialTotals(
     String(today.getDate()).padStart(2, "0"),
   ].join("-");
 
-  return records.reduce(
+  const totals = records.reduce(
     (totals, record) => {
       const date = new Date(record.created_at);
       if (Number.isNaN(date.getTime())) return totals;
@@ -137,6 +137,29 @@ export function getTodayFinancialTotals(
     },
     { sales: 0, income: 0, expenses: 0 },
   );
+
+  return {
+    ...totals,
+    netCash: totals.sales + totals.income - totals.expenses,
+  };
+}
+
+export function getTodaySalesStats(records: BusinessLedgerRow[]) {
+  const today = new Date().toDateString();
+  const sales = records.filter(
+    (record) =>
+      record.type === "sale" &&
+      new Date(record.created_at).toDateString() === today,
+  );
+  const total = sales.reduce(
+    (sum, record) => sum + Number(record.amount),
+    0,
+  );
+
+  return {
+    count: sales.length,
+    average: sales.length ? total / sales.length : 0,
+  };
 }
 
 export function getLastSevenDays() {

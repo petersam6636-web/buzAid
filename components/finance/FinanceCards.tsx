@@ -5,8 +5,10 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import dynamic from "next/dynamic";
 
 import {
   ArrowDownRight,
@@ -41,6 +43,7 @@ import {
   getFinancePreviewLedger,
   getDebtBalance,
   getTodayFinancialTotals,
+  getTodaySalesStats,
 } from "./finance-utils";
 
 import {
@@ -54,6 +57,11 @@ import type {
   DebtPaymentsRow,
   ProjectRow,
 } from "@/types";
+
+const ReactECharts = dynamic(
+  () => import("echarts-for-react"),
+  { ssr: false },
+);
 
 // =====================================================
 // SHARED HELPERS
@@ -69,10 +77,12 @@ function CardTitle({
   title,
   subtitle,
   icon: Icon,
+  action,
 }: {
   title: string;
   subtitle?: string;
   icon?: React.ElementType;
+  action?: React.ReactNode;
 }) {
   return (
     <div className="flex items-start justify-between gap-3">
@@ -88,11 +98,89 @@ function CardTitle({
         )}
       </div>
 
-      {Icon && (
-        <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-          <Icon size={19} />
+      {(Icon || action) && (
+        <div className="flex shrink-0 items-center gap-2">
+          {Icon && (
+            <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+              <Icon size={19} />
+            </div>
+          )}
+          {action}
         </div>
       )}
+    </div>
+  );
+}
+
+function FinanceListDialog({
+  title,
+  subtitle,
+  onClose,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() =>
+      closeButtonRef.current?.focus(),
+    );
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-md sm:p-4"
+      onClick={onClose}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="finance-list-title"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[80vh] sm:rounded-3xl dark:border-slate-700 dark:bg-[#101827]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4 dark:border-slate-800">
+          <div className="min-w-0">
+            <h2
+              id="finance-list-title"
+              className="truncate text-base font-bold text-slate-900 dark:text-white"
+            >
+              {title}
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {subtitle}
+            </p>
+          </div>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            aria-label={`Close ${title.toLowerCase()}`}
+          >
+            <X size={18} />
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5">
+          {children}
+        </div>
+      </section>
     </div>
   );
 }
@@ -268,6 +356,36 @@ function getFinancePreviewDebts(): BusinessDebtsRow[] {
       status: "pending",
       created_at: getFinancePreviewDate(2),
       updated_at: getFinancePreviewDate(2),
+      service_mode: "in_person",
+    },
+    {
+      id: "preview-debt-3",
+      project_id: "preview-project",
+      full_name: "Esi Boateng",
+      phone_number: null,
+      amount: 500,
+      amount_paid: 125,
+      balance: 375,
+      description: "Service credit",
+      due_date: null,
+      status: "partially_paid",
+      created_at: getFinancePreviewDate(3),
+      updated_at: getFinancePreviewDate(3),
+      service_mode: "in_person",
+    },
+    {
+      id: "preview-debt-4",
+      project_id: "preview-project",
+      full_name: "Kojo Addo",
+      phone_number: null,
+      amount: 270,
+      amount_paid: 90,
+      balance: 180,
+      description: "Product purchase",
+      due_date: null,
+      status: "partially_paid",
+      created_at: getFinancePreviewDate(4),
+      updated_at: getFinancePreviewDate(4),
       service_mode: "in_person",
     },
   ];
@@ -509,6 +627,7 @@ export function DebtCollectedCard({
 function AreaChart({
   values,
   series,
+  percentage = false,
 }: {
   values: Array<Record<string, string | number>>;
   series: Array<{
@@ -516,22 +635,49 @@ function AreaChart({
     label: string;
     color: string;
   }>;
+  percentage?: boolean;
 }) {
-  const max = Math.max(
-    1,
-    ...values.flatMap((item) =>
-      series.map((line) => Number(item[line.key] ?? 0)),
-    ),
-  );
+  const max = percentage
+    ? 100
+    : Math.max(
+        1,
+        ...values.flatMap((item) =>
+          series.map((line) => Number(item[line.key] ?? 0)),
+        ),
+      );
+  const chartLeft = percentage ? 50 : 25;
+  const chartRight = 575;
+
   const plottedSeries = series.map((line) => {
     const points = values.map((item, index) => ({
-      x: 25 + (index * 550) / Math.max(values.length - 1, 1),
-      y: 165 - (Number(item[line.key] ?? 0) / max) * 135,
+      x:
+        chartLeft +
+        (index * (chartRight - chartLeft)) /
+          Math.max(values.length - 1, 1),
+      y: 180 - (Number(item[line.key] ?? 0) / max) * 150,
     }));
-    const path = points
-      .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
-      .join(" ");
-    const area = `${path} L ${points[points.length - 1]?.x ?? 575} 180 L ${points[0]?.x ?? 25} 180 Z`;
+    let path = points.length
+      ? `M ${points[0].x} ${points[0].y}`
+      : "";
+
+    for (let index = 0; index < points.length - 1; index += 1) {
+      const previous = points[index - 1] ?? points[index];
+      const start = points[index];
+      const end = points[index + 1];
+      const next = points[index + 2] ?? end;
+      const controlOne = {
+        x: start.x + (end.x - previous.x) / 6,
+        y: start.y + (end.y - previous.y) / 6,
+      };
+      const controlTwo = {
+        x: end.x - (next.x - start.x) / 6,
+        y: end.y - (next.y - start.y) / 6,
+      };
+
+      path += ` C ${controlOne.x} ${controlOne.y}, ${controlTwo.x} ${controlTwo.y}, ${end.x} ${end.y}`;
+    }
+
+    const area = `${path} L ${points[points.length - 1]?.x ?? chartRight} 180 L ${points[0]?.x ?? chartLeft} 180 Z`;
 
     return { ...line, points, path, area };
   });
@@ -543,7 +689,11 @@ function AreaChart({
         preserveAspectRatio="none"
         className="h-[200px] w-full overflow-visible sm:h-[240px]"
         role="img"
-        aria-label="Financial performance area chart showing daily totals"
+        aria-label={
+          percentage
+            ? "Sales performance, daily sales scaled from zero to one hundred percent of the peak day"
+            : "Financial performance area chart showing daily totals"
+        }
       >
         <defs>
           {series.map((line) => (
@@ -561,11 +711,11 @@ function AreaChart({
           ))}
         </defs>
 
-        {[40, 80, 120, 160].map((y) => (
+        {[30, 67.5, 105, 142.5, 180].map((y) => (
           <line
             key={y}
-            x1="25"
-            x2="575"
+            x1={chartLeft}
+            x2={chartRight}
             y1={y}
             y2={y}
             stroke="currentColor"
@@ -573,6 +723,20 @@ function AreaChart({
             strokeDasharray="4 5"
           />
         ))}
+
+        {percentage &&
+          [100, 75, 50, 25, 0].map((value, index) => (
+            <text
+              key={value}
+              x="42"
+              y={[30, 67.5, 105, 142.5, 180][index] + 3}
+              textAnchor="end"
+              fill="#94A3B8"
+              fontSize="10"
+            >
+              {value}%
+            </text>
+          ))}
 
         {plottedSeries.map((line) => (
           <g key={line.key}>
@@ -637,21 +801,19 @@ export function DailyFinanceCard({
   metric,
 }: {
   projectId: string;
-  metric: "sales" | "income" | "expenses";
+  metric: "income" | "expenses" | "sales" | "netCash";
 }) {
   const { data, loading, error } = useLedger(projectId);
   const totals = useMemo(
     () => getTodayFinancialTotals(data ?? []),
     [data],
   );
+  const salesStats = useMemo(
+    () => getTodaySalesStats(data ?? []),
+    [data],
+  );
 
   const config = {
-    sales: {
-      title: "Sales today",
-      subtitle: "Sales recorded today",
-      icon: ShoppingBag,
-      color: "blue" as const,
-    },
     income: {
       title: "Income today",
       subtitle: "Other income recorded today",
@@ -663,6 +825,20 @@ export function DailyFinanceCard({
       subtitle: "Business spending recorded today",
       icon: TrendingDown,
       color: "red" as const,
+    },
+    sales: {
+      title: "Sales today",
+      subtitle: salesStats.count
+        ? `${salesStats.count} transactions · ${formatMoney(salesStats.average)} average sale`
+        : "No sales recorded today",
+      icon: ShoppingBag,
+      color: "blue" as const,
+    },
+    netCash: {
+      title: "Net cash today",
+      subtitle: "Sales + income - expenses",
+      icon: Wallet,
+      color: totals.netCash < 0 ? "red" as const : "green" as const,
     },
   }[metric];
 
@@ -702,12 +878,13 @@ export function SalesChartCard({
     (sum, item) => sum + item.sales,
     0
   );
+  const peakSales = Math.max(0, ...daily.map((item) => item.sales));
 
   return (
     <section className={`${cardClass} h-full border-blue-100/80 bg-blue-50/40 dark:border-blue-500/15 dark:bg-blue-500/[0.03]`}>
       <CardTitle
         title="Sales performance"
-        subtitle="Daily sales · Last 7 days"
+        subtitle="Daily sales · Last 7 days · Peak day = 100%"
         icon={ShoppingBag}
       />
 
@@ -724,11 +901,14 @@ export function SalesChartCard({
           <AreaChart
             values={daily.map((item) => ({
               label: item.label,
-              sales: item.sales,
+              sales: peakSales
+                ? Math.round((item.sales / peakSales) * 100)
+                : 0,
             }))}
             series={[
               { key: "sales", label: "Sales", color: "#2563EB" },
             ]}
+            percentage
           />
         </>
       )}
@@ -747,73 +927,69 @@ function FinanceDonut({
   income: number;
   expenses: number;
 }) {
-  const radius = 70;
-  const circumference = 2 * Math.PI * radius;
-  const arc = circumference * 0.75;
-  const startGap = 7;
-  const endGap = 7;
-
   const positiveIncome = Math.max(0, income);
   const positiveExpenses = Math.max(0, expenses);
-  const total = positiveIncome + positiveExpenses;
-  const segmentGap =
-    positiveIncome > 0 && positiveExpenses > 0 ? 6 : 0;
-  const visibleArc = arc - startGap - segmentGap - endGap;
-
-  const incomeLength =
-    total > 0 ? (positiveIncome / total) * visibleArc : 0;
-
-  const expenseLength =
-    total > 0 ? (positiveExpenses / total) * visibleArc : 0;
+  const option = {
+    animationDuration: 800,
+    tooltip: {
+      trigger: "item",
+      backgroundColor: "#0F172A",
+      borderWidth: 0,
+      textStyle: { color: "#FFFFFF" },
+      formatter: (params: { name: string; value: number; percent: number }) =>
+        `${params.name}: ${formatMoney(params.value)} (${params.percent}%)`,
+    },
+    series: [
+      {
+        name: "Today's income and expenses",
+        type: "pie",
+        startAngle: 135,
+        endAngle: -135,
+        clockwise: true,
+        radius: ["68%", "86%"],
+        center: ["50%", "50%"],
+        padAngle: 5,
+        avoidLabelOverlap: true,
+        itemStyle: {
+          borderColor: "transparent",
+          borderWidth: 0,
+          borderRadius: 6,
+        },
+        label: { show: false },
+        emphasis: {
+          scale: true,
+          scaleSize: 5,
+        },
+        data: [
+          {
+            name: "Income",
+            value: positiveIncome,
+            itemStyle: { color: "#2563EB" },
+          },
+          {
+            name: "Expenses",
+            value: positiveExpenses,
+            itemStyle: { color: "#F59E0B" },
+          },
+        ],
+      },
+    ],
+  };
 
   return (
-    <div className="relative mx-auto my-2 h-48 w-48 sm:h-52 sm:w-52">
-      <svg
-        viewBox="0 0 180 180"
-        className="h-full w-full rotate-[135deg]"
-      >
-        <circle
-          cx="90"
-          cy="90"
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.10"
-          strokeWidth="17"
-          strokeDasharray={`${arc} ${circumference - arc}`}
-          strokeLinecap="round"
-        />
-
-        {total > 0 && (
-          <>
-            <circle
-              cx="90"
-              cy="90"
-              r={radius}
-              fill="none"
-              stroke="#2563EB"
-              strokeWidth="17"
-              strokeDasharray={`${incomeLength} ${circumference - incomeLength}`}
-              strokeDashoffset={-startGap}
-              strokeLinecap="round"
-            />
-
-            <circle
-              cx="90"
-              cy="90"
-              r={radius}
-              fill="none"
-              stroke="#F59E0B"
-              strokeWidth="17"
-              strokeDasharray={`${expenseLength} ${circumference - expenseLength}`}
-              strokeDashoffset={-(startGap + incomeLength + segmentGap)}
-              strokeLinecap="round"
-            />
-          </>
-        )}
-      </svg>
-
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+    <div
+      role="img"
+      aria-label={`Today's income is ${formatMoney(income)} and expenses are ${formatMoney(expenses)}`}
+      className="relative mx-auto my-2 h-48 w-48 sm:h-52 sm:w-52"
+    >
+      <ReactECharts
+        option={option}
+        notMerge
+        lazyUpdate
+        autoResize
+        style={{ height: "100%", width: "100%" }}
+      />
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-xs text-slate-500">
           Income today
         </span>
@@ -927,96 +1103,114 @@ export function DailyIncomeExpenseChart({
 // 8. RECENT TRANSACTIONS
 // =====================================================
 
+const transactionStyles: Record<string, string> = {
+  sale: "bg-green-50 text-green-600 dark:bg-green-500/10",
+  income: "bg-blue-50 text-blue-600 dark:bg-blue-500/10",
+  capital: "bg-blue-50 text-blue-600 dark:bg-blue-500/10",
+  expense: "bg-red-50 text-red-600 dark:bg-red-500/10",
+  debt: "bg-orange-50 text-orange-600 dark:bg-orange-500/10",
+};
+
+function TransactionRow({ item }: { item: BusinessLedgerRow }) {
+  const positive =
+    item.type === "sale" ||
+    item.type === "income" ||
+    item.type === "capital";
+
+  return (
+    <li className="flex items-center justify-between gap-3 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <div
+          className={`rounded-xl p-2.5 ${
+            transactionStyles[item.type] ?? transactionStyles.debt
+          }`}
+        >
+          {positive ? (
+            <ArrowUpRight size={17} />
+          ) : (
+            <ArrowDownRight size={17} />
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold capitalize text-slate-900 dark:text-white">
+            {item.type}
+          </p>
+          <p className={`truncate text-xs ${mutedClass}`}>
+            {item.description || "No description"}
+          </p>
+          <p className="mt-1 text-[10px] text-slate-400">
+            {new Date(item.created_at).toLocaleString("en-GH")}
+          </p>
+        </div>
+      </div>
+      <p
+        className={`shrink-0 text-sm font-bold ${
+          positive ? "text-green-600" : "text-red-500"
+        }`}
+      >
+        {positive ? "+" : "-"}
+        {formatMoney(Number(item.amount))}
+      </p>
+    </li>
+  );
+}
+
 export function RecentTransactionsCard({
   projectId,
 }: {
   projectId: string;
 }) {
-  const supabase = useMemo(() => createClient(), []);
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("business_ledger")
-      .select("*")
-      .eq("project_id", projectId)
-      .order("created_at", { ascending: false })
-      .limit(7);
-
-    if (error) throw error;
-
-    return (data ?? []) as BusinessLedgerRow[];
-  }, [projectId, supabase]);
-
-  const previewData = useMemo(() => getFinancePreviewLedger(), []);
-  const { data, loading, error } = useFinanceQuery(load, previewData);
-
-  const styles: Record<string, string> = {
-    sale: "bg-green-50 text-green-600 dark:bg-green-500/10",
-    income: "bg-blue-50 text-blue-600 dark:bg-blue-500/10",
-    capital: "bg-blue-50 text-blue-600 dark:bg-blue-500/10",
-    expense: "bg-red-50 text-red-600 dark:bg-red-500/10",
-    debt: "bg-orange-50 text-orange-600 dark:bg-orange-500/10",
-  };
+  const { data, loading, error } = useLedger(projectId);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const closeDialog = useCallback(() => setDialogOpen(false), []);
+  const transactions = data ?? [];
 
   return (
     <section className={`${cardClass} h-full`}>
       <CardTitle
-        title="Recent transactions"
-        subtitle="Latest business ledger records"
+        title="Recent activity"
+        subtitle="Latest business transactions"
         icon={Receipt}
+        action={
+          transactions.length > 6 && (
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
+            >
+              View all
+              <ArrowUpRight size={13} />
+            </button>
+          )
+        }
       />
 
       {loading ? (
         <LoadingBlock />
       ) : error ? (
         <ErrorBlock message={error} />
-      ) : !data?.length ? (
+      ) : !transactions.length ? (
         <EmptyBlock message="No transactions recorded yet." />
       ) : (
-        <div className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
-          {data.map((item) => {
-            const positive =
-              item.type === "sale" ||
-              item.type === "income" ||
-              item.type === "capital";
+        <ol className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
+          {transactions.slice(0, 6).map((item) => (
+            <TransactionRow key={item.id} item={item} />
+          ))}
+        </ol>
+      )}
 
-            return (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-3 py-3"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className={`rounded-xl p-2.5 ${styles[item.type] ?? styles.debt}`}>
-                    {positive ? (
-                      <ArrowUpRight size={17} />
-                    ) : (
-                      <ArrowDownRight size={17} />
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold capitalize text-slate-900 dark:text-white">
-                      {item.type}
-                    </p>
-
-                    <p className={`truncate text-xs ${mutedClass}`}>
-                      {item.description || "No description"}
-                    </p>
-
-                    <p className="mt-1 text-[10px] text-slate-400">
-                      {new Date(item.created_at).toLocaleString("en-GH")}
-                    </p>
-                  </div>
-                </div>
-
-                <p className={`shrink-0 text-sm font-bold ${positive ? "text-green-600" : "text-red-500"}`}>
-                  {positive ? "+" : "-"}
-                  {formatMoney(Number(item.amount))}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+      {dialogOpen && (
+        <FinanceListDialog
+          title="All recent activity"
+          subtitle={`${transactions.length} transactions · newest first`}
+          onClose={closeDialog}
+        >
+          <ol className="divide-y divide-slate-100 dark:divide-slate-800">
+            {transactions.map((item) => (
+              <TransactionRow key={item.id} item={item} />
+            ))}
+          </ol>
+        </FinanceListDialog>
       )}
     </section>
   );
@@ -1025,6 +1219,50 @@ export function RecentTransactionsCard({
 // =====================================================
 // 9. CUSTOMER DEBTS
 // =====================================================
+
+function CustomerDebtRow({
+  debt,
+  previewMode,
+  onRecordPayment,
+}: {
+  debt: BusinessDebtsRow;
+  previewMode: boolean;
+  onRecordPayment: (debt: BusinessDebtsRow) => void;
+}) {
+  return (
+    <li className="rounded-xl border border-slate-100 p-3 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+            {debt.full_name}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {debt.phone_number || "No phone number"}
+          </p>
+        </div>
+        <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-semibold text-orange-600 dark:bg-orange-500/10">
+          {debt.status.replace("_", " ")}
+        </span>
+      </div>
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <div>
+          <p className="text-xs text-slate-500">Remaining balance</p>
+          <p className="mt-1 font-bold text-orange-600">
+            {formatMoney(getDebtBalance(debt))}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onRecordPayment(debt)}
+          disabled={previewMode}
+          className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {previewMode ? "Sample only" : "Add payment"}
+        </button>
+      </div>
+    </li>
+  );
+}
 
 export function CustomerDebtsCard({
   projectId,
@@ -1035,6 +1273,15 @@ export function CustomerDebtsCard({
 }) {
   const { data, loading, error } = useDebts(projectId);
   const { previewMode } = useFinanceDashboardState();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const closeDialog = useCallback(() => setDialogOpen(false), []);
+  const handleRecordPayment = useCallback(
+    (debt: BusinessDebtsRow) => {
+      setDialogOpen(false);
+      onRecordPayment(debt);
+    },
+    [onRecordPayment],
+  );
 
   const owing = (data ?? []).filter(
     (debt) => getDebtBalance(debt) > 0
@@ -1046,6 +1293,18 @@ export function CustomerDebtsCard({
         title="Customers who owe"
         subtitle="Outstanding customer balances"
         icon={HandCoins}
+        action={
+          owing.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
+            >
+              View all
+              <ArrowUpRight size={13} />
+            </button>
+          )
+        }
       />
 
       {loading ? (
@@ -1055,49 +1314,37 @@ export function CustomerDebtsCard({
       ) : !owing.length ? (
         <EmptyBlock message="All customer debts are cleared." />
       ) : (
-        <div className="mt-5 space-y-3">
-          {owing.slice(0, 7).map((debt) => (
-            <div
+        <ol className="mt-5 space-y-3">
+          {owing.slice(0, 3).map((debt) => (
+            <CustomerDebtRow
               key={debt.id}
-              className="rounded-xl border border-slate-100 p-3 dark:border-slate-800"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                    {debt.full_name}
-                  </p>
-
-                  <p className="mt-1 text-xs text-slate-500">
-                    {debt.phone_number || "No phone number"}
-                  </p>
-                </div>
-
-                <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-semibold text-orange-600 dark:bg-orange-500/10">
-                  {debt.status.replace("_", " ")}
-                </span>
-              </div>
-
-              <div className="mt-3 flex items-end justify-between gap-2">
-                <div>
-                  <p className="text-xs text-slate-500">Remaining balance</p>
-
-                  <p className="mt-1 font-bold text-orange-600">
-                    {formatMoney(getDebtBalance(debt))}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onRecordPayment(debt)}
-                  disabled={previewMode}
-                  className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {previewMode ? "Sample only" : "Add payment"}
-                </button>
-              </div>
-            </div>
+              debt={debt}
+              previewMode={previewMode}
+              onRecordPayment={handleRecordPayment}
+            />
           ))}
-        </div>
+        </ol>
+      )}
+
+      {dialogOpen && (
+        <FinanceListDialog
+          title="Customers who owe"
+          subtitle={`${owing.length} outstanding ${
+            owing.length === 1 ? "customer" : "customers"
+          }`}
+          onClose={closeDialog}
+        >
+          <ol className="space-y-3">
+            {owing.map((debt) => (
+              <CustomerDebtRow
+                key={debt.id}
+                debt={debt}
+                previewMode={previewMode}
+                onRecordPayment={handleRecordPayment}
+              />
+            ))}
+          </ol>
+        </FinanceListDialog>
       )}
     </section>
   );
@@ -1107,12 +1354,34 @@ export function CustomerDebtsCard({
 // 10. RECENT DEBT PAYMENTS
 // =====================================================
 
+type DebtPaymentActivity = DebtPaymentsRow & { customer: string };
+
+function DebtPaymentRow({ payment }: { payment: DebtPaymentActivity }) {
+  return (
+    <li className="flex items-center justify-between gap-3 py-3">
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+          {payment.customer}
+        </p>
+        <p className="mt-1 text-xs text-slate-500">
+          {new Date(payment.created_at).toLocaleDateString("en-GH")}
+        </p>
+      </div>
+      <p className="shrink-0 font-semibold text-green-600">
+        +{formatMoney(Number(payment.amount))}
+      </p>
+    </li>
+  );
+}
+
 export function RecentDebtPaymentsCard({
   projectId,
 }: {
   projectId: string;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const closeDialog = useCallback(() => setDialogOpen(false), []);
 
   const load = useCallback(async () => {
     const { data: debts, error: debtError } = await supabase
@@ -1128,8 +1397,7 @@ export function RecentDebtPaymentsCard({
       .from("debt_payments")
       .select("*")
       .in("debt_id", debts.map((debt) => debt.id))
-      .order("created_at", { ascending: false })
-      .limit(7);
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 
@@ -1138,16 +1406,16 @@ export function RecentDebtPaymentsCard({
       customer: debts.find(
         (debt) => debt.id === payment.debt_id
       )?.full_name ?? "Customer",
-    }));
+    })) as DebtPaymentActivity[];
   }, [projectId, supabase]);
 
-  const previewData = useMemo(
+  const previewData = useMemo<DebtPaymentActivity[]>(
     () => [
       {
         id: "preview-payment-1",
         debt_id: "preview-debt-1",
         amount: 150,
-        payment_method: "Cash",
+        payment_method: "cash",
         note: "Part payment",
         created_at: getFinancePreviewDate(0),
         customer: "Ama Osei",
@@ -1156,15 +1424,34 @@ export function RecentDebtPaymentsCard({
         id: "preview-payment-2",
         debt_id: "preview-debt-2",
         amount: 80,
-        payment_method: "Mobile money",
+        payment_method: "mobile_money",
         note: null,
         created_at: getFinancePreviewDate(2),
         customer: "Kofi Mensah",
+      },
+      {
+        id: "preview-payment-3",
+        debt_id: "preview-debt-3",
+        amount: 125,
+        payment_method: "cash",
+        note: null,
+        created_at: getFinancePreviewDate(3),
+        customer: "Esi Boateng",
+      },
+      {
+        id: "preview-payment-4",
+        debt_id: "preview-debt-4",
+        amount: 90,
+        payment_method: "mobile_money",
+        note: "Installment",
+        created_at: getFinancePreviewDate(4),
+        customer: "Kojo Addo",
       },
     ],
     [],
   );
   const { data, loading, error } = useFinanceQuery(load, previewData);
+  const payments = data ?? [];
 
   return (
     <section className={`${cardClass} h-full`}>
@@ -1172,37 +1459,46 @@ export function RecentDebtPaymentsCard({
         title="Recent debt payments"
         subtitle="Latest customer repayments"
         icon={CreditCard}
+        action={
+          payments.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
+            >
+              View all
+              <ArrowUpRight size={13} />
+            </button>
+          )
+        }
       />
 
       {loading ? (
         <LoadingBlock />
       ) : error ? (
         <ErrorBlock message={error} />
-      ) : !data?.length ? (
+      ) : !payments.length ? (
         <EmptyBlock message="No debt payments recorded yet." />
       ) : (
-        <div className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
-          {data.map((payment) => (
-            <div
-              key={payment.id}
-              className="flex items-center justify-between gap-3 py-3"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                  {payment.customer}
-                </p>
-
-                <p className="mt-1 text-xs text-slate-500">
-                  {new Date(payment.created_at).toLocaleDateString("en-GH")}
-                </p>
-              </div>
-
-              <p className="shrink-0 font-semibold text-green-600">
-                +{formatMoney(Number(payment.amount))}
-              </p>
-            </div>
+        <ol className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
+          {payments.slice(0, 3).map((payment) => (
+            <DebtPaymentRow key={payment.id} payment={payment} />
           ))}
-        </div>
+        </ol>
+      )}
+
+      {dialogOpen && (
+        <FinanceListDialog
+          title="All debt payments"
+          subtitle={`${payments.length} repayments · newest first`}
+          onClose={closeDialog}
+        >
+          <ol className="divide-y divide-slate-100 dark:divide-slate-800">
+            {payments.map((payment) => (
+              <DebtPaymentRow key={payment.id} payment={payment} />
+            ))}
+          </ol>
+        </FinanceListDialog>
       )}
     </section>
   );
@@ -1286,6 +1582,19 @@ function FormMessage({ message }: { message: string }) {
   );
 }
 
+function getFinanceErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof Error) return error.message;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+  return fallback;
+}
+
 function FormButton({
   loading,
   children,
@@ -1305,7 +1614,7 @@ function FormButton({
   );
 }
 
-export function AddCapitalDialog({
+export function AddSaleDialog({
   projectId,
   open,
   onClose,
@@ -1340,7 +1649,8 @@ export function AddCapitalDialog({
       const { data: auth, error: authError } =
         await supabase.auth.getUser();
 
-      if (authError || !auth.user) {
+      if (authError) throw authError;
+      if (!auth.user) {
         throw new Error("Please sign in again.");
       }
 
@@ -1349,9 +1659,10 @@ export function AddCapitalDialog({
         .insert({
           project_id: projectId,
           user_id: auth.user.id,
-          type: "capital",
+          type: "sale",
           amount: value,
-          description: description.trim() || "Owner business capital",
+          description: description.trim() || null,
+          service_mode: null,
         });
 
       if (insertError) throw insertError;
@@ -1360,21 +1671,15 @@ export function AddCapitalDialog({
       setDescription("");
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to add capital."
-      );
+      setError(getFinanceErrorMessage(err, "Unable to record the sale."));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Dialog title="Add business capital" onClose={onClose}>
+    <Dialog title="Add sale" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <div className="rounded-xl bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
-          Owner investment is recorded as capital. It does not increase sales or profit.
-        </div>
-
         <FormField
           label="Amount (GH₵)"
           type="number"
@@ -1390,13 +1695,13 @@ export function AddCapitalDialog({
           label="Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="e.g. Initial business investment"
+          placeholder="e.g. Service or product sale"
         />
 
         {error && <FormMessage message={error} />}
 
         <FormButton loading={loading}>
-          Add capital
+          Save sale
         </FormButton>
       </form>
     </Dialog>
@@ -1441,7 +1746,8 @@ export function CreateDebtDialog({
       const { data: auth, error: authError } =
         await supabase.auth.getUser();
 
-      if (authError || !auth.user) {
+      if (authError) throw authError;
+      if (!auth.user) {
         throw new Error("Please sign in again.");
       }
 
@@ -1458,6 +1764,7 @@ export function CreateDebtDialog({
           description: description.trim() || null,
           due_date: dueDate || null,
           status: "pending",
+          service_mode: null,
         })
         .select("id")
         .single();
@@ -1472,16 +1779,21 @@ export function CreateDebtDialog({
           type: "sale",
           amount: value,
           description: `Credit sale: ${name.trim()}`,
+          service_mode: null,
         });
 
       if (ledgerError) {
-        // Compensate for a failed ledger insertion.
-        await supabase
+        const { error: rollbackError } = await supabase
           .from("business_debts")
           .delete()
           .eq("id", debt.id)
           .eq("project_id", projectId);
 
+        if (rollbackError) {
+          throw new Error(
+            `${ledgerError.message} The debt record could not be rolled back: ${rollbackError.message}`,
+          );
+        }
         throw ledgerError;
       }
 
@@ -1492,9 +1804,7 @@ export function CreateDebtDialog({
       setDueDate("");
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to create debt."
-      );
+      setError(getFinanceErrorMessage(err, "Unable to create debt."));
     } finally {
       setLoading(false);
     }
@@ -1643,15 +1953,13 @@ export function RecordDebtPaymentDialog({
 
       if (updateError) {
         throw new Error(
-          "Payment was recorded, but the debt balance update failed. Please reconcile this payment before recording another."
+          `Payment was recorded, but the debt balance update failed: ${updateError.message}. Please reconcile this payment before recording another.`,
         );
       }
 
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to record payment."
-      );
+      setError(getFinanceErrorMessage(err, "Unable to record payment."));
     } finally {
       setLoading(false);
     }
@@ -1717,11 +2025,11 @@ export function RecordDebtPaymentDialog({
 export function FinancialActionsCard({
   projectId,
   onCreateDebt,
-  onAddCapital,
+  onAddSale,
 }: {
   projectId: string;
   onCreateDebt: () => void;
-  onAddCapital: () => void;
+  onAddSale: () => void;
 }) {
   return (
     <section className={`${cardClass} h-full`}>
@@ -1733,7 +2041,7 @@ export function FinancialActionsCard({
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button
-          onClick={onAddCapital}
+          onClick={onAddSale}
           className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 text-left transition hover:border-blue-300 hover:bg-blue-100 dark:border-blue-500/20 dark:bg-blue-500/10 dark:hover:bg-blue-500/20"
         >
           <div className="rounded-xl bg-blue-600 p-2.5 text-white">
@@ -1742,10 +2050,10 @@ export function FinancialActionsCard({
 
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">
-              Add capital
+              Add sale
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Record owner investment
+              Record a business sale
             </p>
           </div>
         </button>
@@ -1874,27 +2182,27 @@ export function BusinessProfileCard({
 
 export function FinanceActionDialogs({
   projectId,
-  capitalOpen,
+  saleOpen,
   debtOpen,
   selectedDebt,
-  onCloseCapital,
+  onCloseSale,
   onCloseDebt,
   onClosePayment,
 }: {
   projectId: string;
-  capitalOpen: boolean;
+  saleOpen: boolean;
   debtOpen: boolean;
   selectedDebt: BusinessDebtsRow | null;
-  onCloseCapital: () => void;
+  onCloseSale: () => void;
   onCloseDebt: () => void;
   onClosePayment: () => void;
 }) {
   return (
     <>
-      <AddCapitalDialog
+      <AddSaleDialog
         projectId={projectId}
-        open={capitalOpen}
-        onClose={onCloseCapital}
+        open={saleOpen}
+        onClose={onCloseSale}
       />
 
       <CreateDebtDialog

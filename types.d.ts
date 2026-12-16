@@ -104,7 +104,7 @@ export type BusinessDebtsRow = {
   status: DebtStatus;
   created_at: string;
   updated_at: string;
-  service_mode: string;
+  service_mode: string | null;
 };
 
 /* =========================
@@ -119,7 +119,7 @@ export type BusinessLedgerRow = {
   type: LedgerType;
   amount: number;
   description: string | null;
-  service_mode: string;
+  service_mode: string | null;
   created_at: string;
 };
 

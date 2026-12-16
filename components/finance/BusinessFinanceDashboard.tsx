@@ -27,7 +27,7 @@ function DashboardContent({
 }: {
   projectId: string;
 }) {
-  const [capitalOpen, setCapitalOpen] = useState(false);
+  const [saleOpen, setSaleOpen] = useState(false);
   const [debtOpen, setDebtOpen] = useState(false);
 
   const [selectedDebt, setSelectedDebt] =
@@ -100,11 +100,11 @@ function DashboardContent({
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
-                onClick={() => setCapitalOpen(true)}
+                onClick={() => setSaleOpen(true)}
                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B1220]"
               >
                 <Plus size={15} />
-                Add capital
+                Add sale
               </button>
               <button
                 type="button"
@@ -120,16 +120,19 @@ function DashboardContent({
           <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12 xl:gap-6">
             <section
               aria-label="Financial summary"
-              className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-2 lg:grid-cols-3 xl:col-span-12 xl:grid-cols-12 xl:gap-5"
+              className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-2 lg:grid-cols-4 xl:col-span-12 xl:grid-cols-12 xl:gap-5"
             >
-              <div className="min-w-0 xl:col-span-4">
-                <DailyFinanceCard projectId={projectId} metric="sales" />
-              </div>
-              <div className="min-w-0 xl:col-span-4">
+              <div className="min-w-0 xl:col-span-3">
                 <DailyFinanceCard projectId={projectId} metric="income" />
               </div>
-              <div className="min-w-0 xl:col-span-4">
+              <div className="min-w-0 xl:col-span-3">
                 <DailyFinanceCard projectId={projectId} metric="expenses" />
+              </div>
+              <div className="min-w-0 xl:col-span-3">
+                <DailyFinanceCard projectId={projectId} metric="sales" />
+              </div>
+              <div className="min-w-0 xl:col-span-3">
+                <DailyFinanceCard projectId={projectId} metric="netCash" />
               </div>
             </section>
 
@@ -167,10 +170,10 @@ function DashboardContent({
       {!previewMode && (
         <FinanceActionDialogs
           projectId={projectId}
-          capitalOpen={capitalOpen}
+          saleOpen={saleOpen}
           debtOpen={debtOpen}
           selectedDebt={selectedDebt}
-          onCloseCapital={() => setCapitalOpen(false)}
+          onCloseSale={() => setSaleOpen(false)}
           onCloseDebt={() => setDebtOpen(false)}
           onClosePayment={() => setSelectedDebt(null)}
         />
