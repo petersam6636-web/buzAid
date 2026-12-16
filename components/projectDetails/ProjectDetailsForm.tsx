@@ -476,13 +476,13 @@ export default function ProjectDetailsForm({
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 p-2 dark:bg-[#0B1220] md:p-6">
 
-      <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
+      <div className="mb-6 w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-700 dark:bg-[#111C2E] dark:shadow-black/20">
 
         {/* OPTION E HEADER */}
         <ProjectDetailsHeader />
 
         {/* FORM CONTENT */}
-        <div className="p-[5px] pb-3 sm:px-5 sm:pb-5 sm:pt-0">
+        <div className="p-2.5 pb-3 sm:px-5 sm:pb-5 sm:pt-0">
 
           {/* STEP PROGRESS */}
           <ProjectDetailsProgress
