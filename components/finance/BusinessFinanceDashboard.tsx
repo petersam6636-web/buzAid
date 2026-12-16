@@ -21,7 +21,7 @@ import {
   FinanceActionDialogs,
 } from "./FinanceCards";
 
-import type { BusinessDebtsRow } from "@/types/database";
+import type { BusinessDebtsRow } from "@/types";
 
 function DashboardContent({
   projectId,

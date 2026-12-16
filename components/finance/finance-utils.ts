@@ -2,7 +2,7 @@
 import type {
   BusinessLedgerRow,
   BusinessDebtsRow,
-} from "@/types/database";
+} from "@/types";
 
 export type FinanceLedgerType =
   | "sale"

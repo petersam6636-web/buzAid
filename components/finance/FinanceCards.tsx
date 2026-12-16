@@ -48,7 +48,7 @@ import type {
   BusinessDebtsRow,
   DebtPaymentsRow,
   ProjectRow,
-} from "@/types/database";
+} from "@/types";
 
 // =====================================================
 // SHARED HELPERS
