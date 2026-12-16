@@ -1,5 +1,16 @@
-import SectionPlaceholder from "@/components/SectionPlaceholder";
+"use client";
+
+import { useMemo } from "react";
+
+import { createClient } from "@/lib/supabase/client";
+import HeroSection from "./HeroSection";
 
 export default function HomePage() {
-  return <SectionPlaceholder title="Home" />;
+  const supabase = useMemo(() => createClient(), []);
+
+  return (
+    <main className="min-h-screen w-full bg-slate-50 text-slate-900 dark:bg-[#0B1220] dark:text-slate-100">
+      <HeroSection supabase={supabase} />
+    </main>
+  );
 }

@@ -490,6 +490,11 @@ export default function ServicesManagement() {
     setServiceDetails(null);
   }, []);
 
+  const closeAddServiceDialog = useCallback(() => {
+    setIsAdding(false);
+    setFormError("");
+  }, []);
+
   const closeOptionDialog = useCallback(() => {
     setOptionService(null);
     setOptionError("");
@@ -771,7 +776,6 @@ export default function ServicesManagement() {
   return (
     <>
     <main className="mx-auto w-full max-w-5xl py-6 sm:py-9">
-      {!isAdding ? (
         <>
           <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -930,28 +934,18 @@ export default function ServicesManagement() {
             </ul>
           )}
         </>
-      ) : (
-        <section className="mx-auto w-full max-w-3xl">
-          <button
-            type="button"
-            onClick={() => {
-              setIsAdding(false);
-              setFormError("");
-            }}
-            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-300"
-          >
-            <ArrowLeft size={16} />
-            Back to services
-          </button>
-
-          <header className="mx-auto mb-8 w-full max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
-              New service
-            </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-              Add a service
-            </h1>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs">
+    </main>
+    {isAdding && (
+      <ServiceDialog
+        title="Add a service"
+        description={
+          ["Service details", "Optional sub-services", "Review and save"][step]
+        }
+        onClose={closeAddServiceDialog}
+      >
+        <section className="mx-auto w-full max-w-2xl">
+            <header className="mb-8">
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
               {["Details", "Options", "Review"].map((stepName, index) => (
                 <span
                   key={stepName}
@@ -977,8 +971,8 @@ export default function ServicesManagement() {
                   {stepName}
                 </span>
               ))}
-            </div>
-          </header>
+              </div>
+            </header>
 
           {step === 0 ? (
             <div className="mx-auto w-full max-w-2xl space-y-5">
@@ -1224,13 +1218,13 @@ export default function ServicesManagement() {
                 ) : (
                   <Check size={16} />
                 )}
-                {isSaving ? "Adding service…" : "Add service"}
+                {isSaving ? "Saving service…" : "Save service"}
               </button>
             )}
           </div>
         </section>
-      )}
-    </main>
+      </ServiceDialog>
+    )}
     {serviceDetails && (
       <ServiceDialog
         title={serviceDetails.service_name}
