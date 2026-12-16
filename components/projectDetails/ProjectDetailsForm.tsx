@@ -1,0 +1,582 @@
+"use client";
+
+import { useState } from "react";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  LoaderCircle,
+} from "lucide-react";
+
+import ProjectDetailsHeader from "./ProjectDetailsHeader";
+import ProjectDetailsProgress from "./ProjectDetailsProgress";
+import ProjectDetailsFooter from "./ProjectDetailsFooter";
+import ProjectLocationPermission from "./ProjectLocationPermission";
+
+import BasicInformationStep from "./BasicInformationStep";
+import LocationStep from "./LocationStep";
+import DetailsStep from "./DetailsStep";
+import WorkingHoursStep from "./WorkingHoursStep";
+import ReviewSubmitStep from "./ReviewSubmitStep";
+import ProjectSuccess from "./ProjectSuccess";
+
+import {
+  BasicInformationField,
+  DetailsField,
+  LocationField,
+  LocationStatus,
+  ProjectDayKey,
+  ProjectDetailsFormData,
+  ProjectDetailsFormProps,
+  ProjectDetailsSubmission,
+} from "./projectDetails.types";
+
+import {
+  createInitialProjectData,
+  getBrowserLocation,
+  getLocationError,
+  getOpenStreetMapAddress,
+} from "./projectDetails.utils";
+
+export default function ProjectDetailsForm({
+  userId,
+  onSubmitProject,
+}: ProjectDetailsFormProps) {
+  // =====================================
+  // FORM STATE
+  // =====================================
+
+  const [formData, setFormData] =
+    useState<ProjectDetailsFormData>(
+      createInitialProjectData
+    );
+
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [isCompleted, setIsCompleted] = useState(false);
+
+  // =====================================
+  // ERROR STATE
+  // =====================================
+
+  const [stepError, setStepError] = useState("");
+
+  const [submitError, setSubmitError] = useState("");
+
+  // =====================================
+  // LOCATION STATE
+  // =====================================
+
+  const [showLocationPermission, setShowLocationPermission] =
+    useState(true);
+
+  const [locationStatus, setLocationStatus] =
+    useState<LocationStatus>("idle");
+
+  const [locationMessage, setLocationMessage] =
+    useState("");
+
+  // =====================================
+  // BASIC INFORMATION
+  // =====================================
+
+  const updateBasicInformation = (
+    field: BasicInformationField,
+    value: string
+  ) => {
+    setFormData((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
+
+  // =====================================
+  // LOCATION
+  // =====================================
+
+  const updateLocation = (
+    field: LocationField,
+    value: string
+  ) => {
+    setFormData((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
+
+  // =====================================
+  // ADDITIONAL LOCATION DETAILS
+  // =====================================
+
+  const updateDetails = (
+    field: DetailsField,
+    value: string
+  ) => {
+    setFormData((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
+
+  // =====================================
+  // WORKING HOURS
+  // =====================================
+
+  const updateWorkingHours = (
+    day: ProjectDayKey,
+    field: "is_open" | "open" | "close",
+    value: boolean | string
+  ) => {
+    setFormData((previous) => {
+      const currentDay = previous.working_hours[day];
+
+      return {
+        ...previous,
+
+        working_hours: {
+          ...previous.working_hours,
+
+          [day]: {
+            ...currentDay,
+            [field]: value,
+          },
+        },
+      };
+    });
+  };
+
+  // =====================================
+  // GET CURRENT LOCATION
+  // =====================================
+
+  const requestLocation = async (
+    fromPermissionDialog: boolean
+  ) => {
+    if (locationStatus === "loading") return;
+
+    setLocationStatus("loading");
+    setLocationMessage("");
+
+    try {
+      // Get coordinates from browser.
+      const position = await getBrowserLocation();
+
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      // Store coordinates in background state.
+      // They are never rendered as form inputs.
+
+      setFormData((previous) => ({
+        ...previous,
+        latitude,
+        longitude,
+      }));
+
+      // Reverse geocode through OpenStreetMap.
+      try {
+        const result = await getOpenStreetMapAddress(
+          latitude,
+          longitude
+        );
+
+        const allAddressValues = [
+          result.location.country,
+          result.location.city,
+          result.details.town,
+          result.details.village,
+          result.details.suburb,
+        ];
+
+        const hasAddress = allAddressValues.some(
+          (value) => Boolean(value.trim())
+        );
+
+        // Populate the address fields.
+        setFormData((previous) => ({
+          ...previous,
+
+          ...result.location,
+          ...result.details,
+
+          latitude,
+          longitude,
+        }));
+
+        if (hasAddress) {
+          setLocationStatus("success");
+
+          setLocationMessage(
+            "Your location was detected successfully. We filled in the available address details."
+          );
+        } else {
+          setLocationStatus("partial");
+
+          setLocationMessage(
+            "Your coordinates were captured, but no address details were returned. Please enter your address manually."
+          );
+        }
+
+      } catch {
+        // Keep coordinates even if address lookup fails.
+
+        setLocationStatus("partial");
+
+        setLocationMessage(
+          "Your coordinates were captured, but we could not retrieve your address. You can enter your details manually."
+        );
+      }
+
+      setShowLocationPermission(false);
+
+    } catch (error) {
+      setLocationStatus("error");
+
+      setLocationMessage(getLocationError(error));
+
+      // Keep the initial popup visible so the user
+      // can retry or choose Not Now.
+
+      if (!fromPermissionDialog) {
+        setShowLocationPermission(false);
+      }
+    }
+  };
+
+  // =====================================
+  // VALIDATE CURRENT STEP
+  // =====================================
+
+  const validateStep = (): boolean => {
+    setStepError("");
+
+    // Basic Information
+    if (currentStep === 0) {
+      if (!formData.business_name.trim()) {
+        setStepError("Please enter your business name.");
+        return false;
+      }
+
+      if (!formData.category.trim()) {
+        setStepError("Please enter your business category.");
+        return false;
+      }
+    }
+
+    // Working Hours
+    if (currentStep === 3) {
+      for (const day of Object.values(
+        formData.working_hours
+      )) {
+        if (!day.is_open) continue;
+
+        if (!day.open || !day.close) {
+          setStepError(
+            "Please provide both opening and closing times for every open day."
+          );
+
+          return false;
+        }
+
+        if (day.close <= day.open) {
+          setStepError(
+            "Closing time must be later than opening time. Please check your working hours."
+          );
+
+          return false;
+        }
+      }
+    }
+
+    return true;
+  };
+
+  // =====================================
+  // NEXT
+  // =====================================
+
+  const handleNext = () => {
+    if (!validateStep()) return;
+
+    setCurrentStep((previous) =>
+      Math.min(previous + 1, 4)
+    );
+  };
+
+  // =====================================
+  // BACK
+  // =====================================
+
+  const handleBack = () => {
+    setStepError("");
+    setSubmitError("");
+
+    setCurrentStep((previous) =>
+      Math.max(previous - 1, 0)
+    );
+  };
+
+  // =====================================
+  // SUBMIT
+  // =====================================
+
+  const handleSubmit = async () => {
+    if (isSubmitting) return;
+
+    if (!userId) {
+      setSubmitError(
+        "Your account could not be identified. Please sign in again."
+      );
+
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    const projectData: ProjectDetailsSubmission = {
+      user_id: userId,
+
+      business_name: formData.business_name.trim(),
+
+      category: formData.category.trim(),
+
+      description:
+        formData.description.trim() || null,
+
+      country:
+        formData.country.trim() || null,
+
+      city:
+        formData.city.trim() || null,
+
+      town:
+        formData.town.trim() || null,
+
+      village:
+        formData.village.trim() || null,
+
+      suburb:
+        formData.suburb.trim() || null,
+
+      // Hidden location coordinates.
+      latitude: formData.latitude,
+
+      longitude: formData.longitude,
+
+      working_hours: formData.working_hours,
+    };
+
+    try {
+      await onSubmitProject(projectData);
+
+      setIsCompleted(true);
+
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "We could not create your project. Please try again."
+      );
+
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // =====================================
+  // SUCCESS SCREEN
+  // =====================================
+
+  if (isCompleted) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F5F8FF] px-3 py-10 sm:px-6">
+
+        <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-xl shadow-slate-200/50">
+
+          <ProjectDetailsHeader />
+
+          <ProjectSuccess
+            businessName={formData.business_name}
+          />
+
+          <ProjectDetailsFooter />
+
+        </div>
+
+      </main>
+    );
+  }
+
+  // =====================================
+  // MAIN FORM
+  // =====================================
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#F5F8FF] px-3 py-10 sm:px-6">
+
+      <div className="w-full max-w-2xl overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-xl shadow-slate-200/50">
+
+        {/* OPTION E HEADER */}
+        <ProjectDetailsHeader />
+
+        {/* FORM CONTENT */}
+        <div className="px-5 pb-8 sm:px-10 sm:pb-10">
+
+          {/* STEP PROGRESS AND HEADING */}
+          <ProjectDetailsProgress
+            currentStep={currentStep}
+          />
+
+          {/* STEP FORM */}
+          <div className="mx-auto mt-8 min-h-[330px] w-full max-w-sm">
+
+            {currentStep === 0 && (
+              <BasicInformationStep
+                data={formData}
+                onChange={updateBasicInformation}
+              />
+            )}
+
+            {currentStep === 1 && (
+              <LocationStep
+                data={formData}
+                status={locationStatus}
+                message={locationMessage}
+                onDetectLocation={() =>
+                  requestLocation(false)
+                }
+                onChange={updateLocation}
+              />
+            )}
+
+            {currentStep === 2 && (
+              <DetailsStep
+                data={formData}
+                onChange={updateDetails}
+              />
+            )}
+
+            {currentStep === 3 && (
+              <WorkingHoursStep
+                workingHours={formData.working_hours}
+                onChange={updateWorkingHours}
+              />
+            )}
+
+            {currentStep === 4 && (
+              <ReviewSubmitStep
+                data={formData}
+              />
+            )}
+
+          </div>
+
+          {/* ERRORS */}
+          {stepError && (
+            <p
+              role="alert"
+              className="mx-auto mt-4 max-w-sm rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600"
+            >
+              {stepError}
+            </p>
+          )}
+
+          {submitError && (
+            <p
+              role="alert"
+              className="mx-auto mt-4 max-w-sm rounded-lg bg-red-50 p-3 text-center text-[11px] leading-5 text-red-600"
+            >
+              {submitError}
+            </p>
+          )}
+
+          {/* NAVIGATION */}
+          <div className="relative mx-auto mt-8 flex min-h-12 w-full max-w-sm items-center justify-center border-t border-slate-100 pt-6">
+
+            {/* BACK */}
+            {currentStep > 0 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={isSubmitting}
+                className="absolute left-0 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 transition hover:text-blue-600 disabled:opacity-50"
+              >
+
+                <ArrowLeft size={14} />
+
+                Back
+
+              </button>
+            )}
+
+            {/* NEXT */}
+            {currentStep < 4 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-7 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700 active:scale-[0.98]"
+              >
+
+                Next Step
+
+                <ArrowRight size={15} />
+
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-7 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle
+                      size={15}
+                      className="animate-spin"
+                    />
+
+                    Creating Project...
+                  </>
+                ) : (
+                  <>
+                    Create Project
+
+                    <CheckCircle2 size={15} />
+                  </>
+                )}
+
+              </button>
+            )}
+
+          </div>
+
+        </div>
+
+        {/* OPTION E FOOTER */}
+        <ProjectDetailsFooter />
+
+      </div>
+
+      {/* LOCATION PERMISSION */}
+      {showLocationPermission && (
+        <ProjectLocationPermission
+          isLoading={locationStatus === "loading"}
+          error={
+            locationStatus === "error"
+              ? locationMessage
+              : ""
+          }
+          onAllow={() => requestLocation(true)}
+          onSkip={() => setShowLocationPermission(false)}
+        />
+      )}
+
+    </main>
+  );
+}
