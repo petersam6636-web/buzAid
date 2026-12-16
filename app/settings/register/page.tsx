@@ -1,10 +1,30 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import ProjectRegistrationForm from "@/components/projectDetails/ProjectRegistrationForm";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function BusinessRegistrationPage() {
+export default function BusinessRegistrationPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-3 py-8 dark:bg-[#0B1220] sm:px-6 sm:py-12">
+          <p
+            role="status"
+            className="text-sm text-slate-600 dark:text-slate-300"
+          >
+            Loading your account...
+          </p>
+        </main>
+      }
+    >
+      <BusinessRegistrationContent />
+    </Suspense>
+  );
+}
+
+async function BusinessRegistrationContent() {
   const supabase = await createClient();
   const {
     data: { user },
