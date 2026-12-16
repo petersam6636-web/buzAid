@@ -414,7 +414,7 @@ export default function HeroSection({
       <div
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="group relative isolate overflow-hidden rounded-[28px] sm:rounded-[36px] min-h-[490px] sm:min-h-[500px] lg:min-h-[520px] bg-[#0B1220] shadow-[0_25px_80px_-30px_rgba(15,23,42,0.45)]"
+        className="group relative isolate min-h-[540px] overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_25px_80px_-30px_rgba(37,99,235,0.2)] transition-colors dark:border-blue-900/50 dark:bg-[#0B1220] dark:shadow-[0_25px_80px_-30px_rgba(0,0,0,0.65)] sm:min-h-[560px] sm:rounded-[36px] lg:min-h-[580px]"
       >
         {/* Background image */}
         <div
@@ -429,33 +429,33 @@ export default function HeroSection({
 
         {/* Background fallback decoration */}
         {!currentSlide.imageUrl && (
-          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#102D50] via-[#10213B] to-[#070D19]">
-            <div className="absolute -right-20 -top-28 h-[400px] w-[400px] rounded-full bg-blue-500/20 blur-[100px]" />
-            <div className="absolute -bottom-40 right-1/4 h-[400px] w-[400px] rounded-full bg-cyan-500/10 blur-[100px]" />
+          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-blue-50 via-slate-50 to-white dark:from-[#102D50] dark:via-[#10213B] dark:to-[#070D19]">
+            <div className="absolute -right-20 -top-28 h-[400px] w-[400px] rounded-full bg-blue-400/20 blur-[100px] dark:bg-blue-500/20" />
+            <div className="absolute -bottom-40 right-1/4 h-[400px] w-[400px] rounded-full bg-blue-300/20 blur-[100px] dark:bg-cyan-500/10" />
           </div>
         )}
 
         {/* Image overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07111F] via-[#07111F]/95 to-[#07111F]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07111F]/80 via-transparent to-[#07111F]/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/90 to-white/55 dark:from-[#07111F]/95 dark:via-[#07111F]/85 dark:to-[#07111F]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-white/65 via-transparent to-white/10 dark:from-[#07111F]/80 dark:via-transparent dark:to-[#07111F]/10" />
 
         {/* Decorative elements */}
-        <div className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full border border-white/[0.07]" />
-        <div className="pointer-events-none absolute -right-5 -top-9 h-80 w-80 rounded-full border border-white/[0.07]" />
+        <div className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full border border-blue-700/[0.08] dark:border-white/[0.07]" />
+        <div className="pointer-events-none absolute -right-5 -top-9 h-80 w-80 rounded-full border border-blue-700/[0.08] dark:border-white/[0.07]" />
 
-        <div className="relative z-10 flex min-h-[490px] sm:min-h-[500px] lg:min-h-[520px] flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-14">
+        <div className="relative z-10 flex min-h-[540px] flex-col justify-between p-6 sm:min-h-[560px] sm:p-10 lg:min-h-[580px] lg:p-12 xl:p-14">
 
           {/* Top information */}
           <div className="flex items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-white backdrop-blur-md">
-              <Sparkles size={14} className="text-blue-300" />
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.17em] uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3.5 py-2 text-blue-900 backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white">
+              <Sparkles size={14} className="text-blue-600 dark:text-blue-300" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.17em] sm:text-xs">
                 {currentSlide.category}
               </span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-4 py-2 text-white/80 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+            <div className="hidden items-center gap-2 rounded-full border border-blue-100 bg-white/75 px-4 py-2 text-blue-900/80 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.07] dark:text-white/80 sm:flex">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600 dark:bg-blue-400" />
               <span className="text-xs font-medium">
                 Discover with Buzaid
               </span>
@@ -465,11 +465,11 @@ export default function HeroSection({
           {/* Main content */}
           <div
             key={currentSlide.id + "-content"}
-            className="grid lg:grid-cols-[1fr_0.75fr] items-center gap-8 lg:gap-12 py-12 sm:py-14 animate-in fade-in duration-700"
+            className="hero-enter grid items-center gap-8 py-12 lg:grid-cols-[1fr_0.75fr] lg:gap-12 sm:py-14"
           >
             <div className="max-w-2xl">
-              <div className="mb-5 flex items-center gap-2 text-blue-300">
-                <span className="h-px w-8 bg-blue-400" />
+              <div className="mb-5 flex items-center gap-2 text-blue-700 dark:text-blue-300">
+                <span className="h-px w-8 bg-blue-600 dark:bg-blue-400" />
                 <span className="text-xs font-semibold uppercase tracking-[0.2em]">
                   {currentSlide.isFallback
                     ? "Your local marketplace"
@@ -477,23 +477,23 @@ export default function HeroSection({
                 </span>
               </div>
 
-              <h1 className="max-w-2xl text-4xl sm:text-5xl lg:text-[60px] xl:text-[68px] font-black leading-[1.08] tracking-tight text-white">
+              <h1 className="max-w-2xl text-4xl font-black leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-[60px] xl:text-[68px]">
                 {currentSlide.title}
               </h1>
 
-              <p className="mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-7 text-slate-300">
+              <p className="mt-5 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base lg:text-lg">
                 {currentSlide.description}
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs sm:text-sm text-slate-300">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
                 <div className="flex items-center gap-2">
-                  <MapPin size={15} className="text-blue-400" />
+                  <MapPin size={15} className="text-blue-600 dark:text-blue-400" />
                   <span>{currentSlide.location}</span>
                 </div>
 
                 {!currentSlide.isFallback && (
                   <div className="flex items-center gap-2">
-                    <Tag size={15} className="text-blue-400" />
+                    <Tag size={15} className="text-blue-600 dark:text-blue-400" />
                     <span>{formatPrice(currentSlide.price)}</span>
                   </div>
                 )}
@@ -502,7 +502,7 @@ export default function HeroSection({
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <button
                   onClick={handleExplore}
-                  className="inline-flex items-center justify-center gap-3 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-900/30 transition-all duration-300 hover:bg-blue-500 hover:-translate-y-1 active:scale-95"
+                  className="inline-flex items-center justify-center gap-3 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition-all duration-300 hover:-translate-y-1 hover:bg-blue-700 active:scale-95 dark:shadow-blue-900/30 dark:hover:bg-blue-500"
                 >
                   {currentSlide.isFallback
                     ? "Explore services"
@@ -510,8 +510,8 @@ export default function HeroSection({
                   <ArrowUpRight size={18} />
                 </button>
 
-                <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm text-white/80 backdrop-blur-md">
-                  <Sparkles size={16} className="text-blue-300" />
+                <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-white/75 px-4 py-3 text-sm text-blue-900/80 backdrop-blur-md dark:border-white/15 dark:bg-white/[0.07] dark:text-white/80">
+                  <Sparkles size={16} className="text-blue-600 dark:text-blue-300" />
                   <span>Discover something new</span>
                 </div>
               </div>
@@ -519,16 +519,16 @@ export default function HeroSection({
 
             {/* Business information card */}
             <div className="hidden lg:flex justify-end">
-              <div className="w-full max-w-[340px] rounded-[26px] border border-white/15 bg-white/[0.10] p-5 shadow-2xl backdrop-blur-xl">
+              <div className="w-full max-w-[340px] rounded-[26px] border border-blue-100 bg-white/85 p-5 shadow-xl shadow-blue-950/10 backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/45 dark:shadow-2xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-white/70">
+                  <div className="flex items-center gap-2 text-slate-600 dark:text-white/70">
                     <Store size={16} />
                     <span className="text-xs font-semibold uppercase tracking-wider">
                       Business spotlight
                     </span>
                   </div>
 
-                  <Sparkles size={17} className="text-blue-300" />
+                  <Sparkles size={17} className="text-blue-600 dark:text-blue-300" />
                 </div>
 
                 <div className="mt-7 flex items-center gap-3">
@@ -548,32 +548,32 @@ export default function HeroSection({
                   )}
 
                   <div className="min-w-0">
-                    <p className="truncate font-bold text-white">
+                    <p className="truncate font-bold text-slate-950 dark:text-white">
                       {currentSlide.businessName}
                     </p>
-                    <p className="mt-1 text-xs text-slate-300">
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                       {currentSlide.location}
                     </p>
                   </div>
                 </div>
 
-                <div className="my-6 h-px bg-white/15" />
+                <div className="my-6 h-px bg-blue-100 dark:bg-white/15" />
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-300">
+                  <span className="text-xs text-slate-600 dark:text-slate-300">
                     Starting price
                   </span>
-                  <span className="text-lg font-extrabold text-white">
+                  <span className="text-lg font-extrabold text-slate-950 dark:text-white">
                     {formatPrice(currentSlide.price)}
                   </span>
                 </div>
 
                 {subServices.length > 0 && (
                   <>
-                    <div className="my-5 h-px bg-white/15" />
+                    <div className="my-5 h-px bg-blue-100 dark:bg-white/15" />
 
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      <Layers3 size={15} className="text-blue-300" />
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                      <Layers3 size={15} className="text-blue-600 dark:text-blue-300" />
                       Available options
                     </div>
 
@@ -581,12 +581,12 @@ export default function HeroSection({
                       {subServices.map((sub) => (
                         <div
                           key={sub.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.07] px-3 py-2.5"
+                          className="flex items-center justify-between gap-2 rounded-xl bg-blue-50 px-3 py-2.5 dark:bg-white/[0.07]"
                         >
-                          <span className="truncate text-xs text-slate-200">
+                          <span className="truncate text-xs text-slate-700 dark:text-slate-200">
                             {sub.name}
                           </span>
-                          <span className="shrink-0 text-xs font-bold text-white">
+                          <span className="shrink-0 text-xs font-bold text-blue-800 dark:text-white">
                             {formatPrice(sub.price)}
                           </span>
                         </div>
@@ -595,7 +595,7 @@ export default function HeroSection({
                   </>
                 )}
 
-                <div className="mt-6 flex items-center gap-2 text-xs text-blue-200">
+                <div className="mt-6 flex items-center gap-2 text-xs text-blue-700 dark:text-blue-200">
                   <Clock3 size={14} />
                   <span>Discover local services on Buzaid</span>
                 </div>
@@ -604,7 +604,7 @@ export default function HeroSection({
           </div>
 
           {/* Bottom navigation */}
-          <div className="flex items-center justify-between gap-4 border-t border-white/15 pt-5">
+          <div className="flex items-center justify-between gap-4 border-t border-blue-100 pt-5 dark:border-white/15">
             <div className="flex items-center gap-2">
               {slides.map((slide, index) => (
                 <button
@@ -614,12 +614,12 @@ export default function HeroSection({
                   className={`h-1.5 rounded-full transition-all duration-500 ${
                     activeIndex === index
                       ? "w-10 bg-blue-400"
-                      : "w-3 bg-white/30 hover:bg-white/60"
+                      : "w-3 bg-blue-200 hover:bg-blue-400 dark:bg-white/30 dark:hover:bg-white/60"
                   }`}
                 />
               ))}
 
-              <span className="ml-3 hidden sm:inline text-xs text-white/60">
+              <span className="ml-3 hidden text-xs text-slate-500 dark:text-white/60 sm:inline">
                 {String(activeIndex + 1).padStart(2, "0")} /{" "}
                 {String(slides.length).padStart(2, "0")}
               </span>
@@ -629,7 +629,7 @@ export default function HeroSection({
               <button
                 onClick={previousSlide}
                 aria-label="Previous slide"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.07] text-white transition hover:bg-white/20 active:scale-90"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-white/80 text-blue-700 transition hover:bg-blue-50 active:scale-90 dark:border-white/20 dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/20"
               >
                 <ArrowLeft size={17} />
               </button>
@@ -637,7 +637,7 @@ export default function HeroSection({
               <button
                 onClick={nextSlide}
                 aria-label="Next slide"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.07] text-white transition hover:bg-white/20 active:scale-90"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-white/80 text-blue-700 transition hover:bg-blue-50 active:scale-90 dark:border-white/20 dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/20"
               >
                 <ArrowRight size={17} />
               </button>
