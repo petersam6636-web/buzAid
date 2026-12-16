@@ -414,7 +414,7 @@ export default function HeroSection({
       <div
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="group relative isolate min-h-[540px] overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_25px_80px_-30px_rgba(37,99,235,0.2)] transition-colors dark:border-blue-900/50 dark:bg-[#0B1220] dark:shadow-[0_25px_80px_-30px_rgba(0,0,0,0.65)] sm:min-h-[560px] sm:rounded-[36px] lg:min-h-[580px]"
+        className="group relative isolate min-h-[470px] overflow-hidden rounded-[28px] border border-blue-300/70 bg-gradient-to-br from-blue-100 via-blue-50 to-white shadow-[0_25px_80px_-30px_rgba(37,99,235,0.24)] transition-colors dark:border-blue-500/30 dark:bg-[#0B1220] dark:shadow-[0_25px_80px_-30px_rgba(0,0,0,0.65)] sm:min-h-[560px] sm:rounded-[36px] lg:min-h-[580px]"
       >
         {/* Background image */}
         <div
@@ -429,32 +429,32 @@ export default function HeroSection({
 
         {/* Background fallback decoration */}
         {!currentSlide.imageUrl && (
-          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-blue-50 via-slate-50 to-white dark:from-[#102D50] dark:via-[#10213B] dark:to-[#070D19]">
-            <div className="absolute -right-20 -top-28 h-[400px] w-[400px] rounded-full bg-blue-400/20 blur-[100px] dark:bg-blue-500/20" />
-            <div className="absolute -bottom-40 right-1/4 h-[400px] w-[400px] rounded-full bg-blue-300/20 blur-[100px] dark:bg-cyan-500/10" />
+          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-blue-100 via-blue-50 to-sky-100 dark:from-[#123D70] dark:via-[#0D2850] dark:to-[#07152B]">
+            <div className="absolute -right-20 -top-28 h-[400px] w-[400px] rounded-full bg-blue-500/30 blur-[100px] dark:bg-blue-500/30" />
+            <div className="absolute -bottom-40 right-1/4 h-[400px] w-[400px] rounded-full bg-sky-400/30 blur-[100px] dark:bg-cyan-500/15" />
           </div>
         )}
 
         {/* Image overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/90 to-white/55 dark:from-[#07111F]/95 dark:via-[#07111F]/85 dark:to-[#07111F]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-white/65 via-transparent to-white/10 dark:from-[#07111F]/80 dark:via-transparent dark:to-[#07111F]/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 via-blue-50/80 to-blue-100/55 dark:from-[#06152A]/95 dark:via-[#0B2450]/85 dark:to-[#06152A]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-blue-100/60 via-transparent to-blue-50/10 dark:from-[#06152A]/80 dark:via-transparent dark:to-[#06152A]/10" />
 
         {/* Decorative elements */}
-        <div className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full border border-blue-700/[0.08] dark:border-white/[0.07]" />
-        <div className="pointer-events-none absolute -right-5 -top-9 h-80 w-80 rounded-full border border-blue-700/[0.08] dark:border-white/[0.07]" />
+        <div className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full border border-blue-700/15 dark:border-blue-200/15" />
+        <div className="pointer-events-none absolute -right-5 -top-9 h-80 w-80 rounded-full border border-blue-700/15 dark:border-blue-200/15" />
 
-        <div className="relative z-10 flex min-h-[540px] flex-col justify-between p-6 sm:min-h-[560px] sm:p-10 lg:min-h-[580px] lg:p-12 xl:p-14">
+        <div className="relative z-10 flex min-h-[470px] flex-col justify-between p-5 sm:min-h-[560px] sm:p-10 lg:min-h-[580px] lg:p-12 xl:p-14">
 
           {/* Top information */}
           <div className="flex items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3.5 py-2 text-blue-900 backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-300 bg-blue-100/90 px-3.5 py-2 text-blue-950 backdrop-blur-md dark:border-blue-200/20 dark:bg-blue-950/50 dark:text-blue-50">
               <Sparkles size={14} className="text-blue-600 dark:text-blue-300" />
               <span className="text-[10px] font-bold uppercase tracking-[0.17em] sm:text-xs">
                 {currentSlide.category}
               </span>
             </div>
 
-            <div className="hidden items-center gap-2 rounded-full border border-blue-100 bg-white/75 px-4 py-2 text-blue-900/80 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.07] dark:text-white/80 sm:flex">
+            <div className="hidden items-center gap-2 rounded-full border border-blue-200 bg-blue-50/90 px-4 py-2 text-blue-900 backdrop-blur-md dark:border-blue-200/20 dark:bg-blue-950/40 dark:text-blue-100 sm:flex">
               <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600 dark:bg-blue-400" />
               <span className="text-xs font-medium">
                 Discover with Buzaid
@@ -465,7 +465,7 @@ export default function HeroSection({
           {/* Main content */}
           <div
             key={currentSlide.id + "-content"}
-            className="hero-enter grid items-center gap-8 py-12 lg:grid-cols-[1fr_0.75fr] lg:gap-12 sm:py-14"
+            className="hero-enter grid items-center gap-8 py-8 lg:grid-cols-[1fr_0.75fr] lg:gap-12 sm:py-14"
           >
             <div className="max-w-2xl">
               <div className="mb-5 flex items-center gap-2 text-blue-700 dark:text-blue-300">
@@ -510,7 +510,7 @@ export default function HeroSection({
                   <ArrowUpRight size={18} />
                 </button>
 
-                <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-white/75 px-4 py-3 text-sm text-blue-900/80 backdrop-blur-md dark:border-white/15 dark:bg-white/[0.07] dark:text-white/80">
+                <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/90 px-4 py-3 text-sm text-blue-900 backdrop-blur-md dark:border-blue-200/20 dark:bg-blue-950/40 dark:text-blue-100">
                   <Sparkles size={16} className="text-blue-600 dark:text-blue-300" />
                   <span>Discover something new</span>
                 </div>
@@ -519,7 +519,7 @@ export default function HeroSection({
 
             {/* Business information card */}
             <div className="hidden lg:flex justify-end">
-              <div className="w-full max-w-[340px] rounded-[26px] border border-blue-100 bg-white/85 p-5 shadow-xl shadow-blue-950/10 backdrop-blur-xl dark:border-white/15 dark:bg-slate-950/45 dark:shadow-2xl">
+              <div className="w-full max-w-[340px] rounded-[26px] border border-blue-200 bg-blue-50/90 p-5 shadow-xl shadow-blue-950/10 backdrop-blur-xl dark:border-blue-200/20 dark:bg-blue-950/55 dark:shadow-2xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-slate-600 dark:text-white/70">
                     <Store size={16} />
@@ -581,7 +581,7 @@ export default function HeroSection({
                       {subServices.map((sub) => (
                         <div
                           key={sub.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-blue-50 px-3 py-2.5 dark:bg-white/[0.07]"
+                          className="flex items-center justify-between gap-2 rounded-xl bg-blue-100/80 px-3 py-2.5 dark:bg-blue-900/50"
                         >
                           <span className="truncate text-xs text-slate-700 dark:text-slate-200">
                             {sub.name}
@@ -613,8 +613,8 @@ export default function HeroSection({
                   onClick={() => setActiveIndex(index)}
                   className={`h-1.5 rounded-full transition-all duration-500 ${
                     activeIndex === index
-                      ? "w-10 bg-blue-400"
-                      : "w-3 bg-blue-200 hover:bg-blue-400 dark:bg-white/30 dark:hover:bg-white/60"
+                      ? "w-10 bg-blue-600 dark:bg-blue-400"
+                      : "w-3 bg-blue-300 hover:bg-blue-500 dark:bg-blue-200/30 dark:hover:bg-blue-200/60"
                   }`}
                 />
               ))}
@@ -629,7 +629,7 @@ export default function HeroSection({
               <button
                 onClick={previousSlide}
                 aria-label="Previous slide"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-white/80 text-blue-700 transition hover:bg-blue-50 active:scale-90 dark:border-white/20 dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/20"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-300 bg-blue-100/80 text-blue-800 transition hover:bg-blue-200 active:scale-90 dark:border-blue-200/25 dark:bg-blue-900/50 dark:text-blue-100 dark:hover:bg-blue-800/70"
               >
                 <ArrowLeft size={17} />
               </button>
@@ -637,7 +637,7 @@ export default function HeroSection({
               <button
                 onClick={nextSlide}
                 aria-label="Next slide"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-white/80 text-blue-700 transition hover:bg-blue-50 active:scale-90 dark:border-white/20 dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/20"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-300 bg-blue-100/80 text-blue-800 transition hover:bg-blue-200 active:scale-90 dark:border-blue-200/25 dark:bg-blue-900/50 dark:text-blue-100 dark:hover:bg-blue-800/70"
               >
                 <ArrowRight size={17} />
               </button>
