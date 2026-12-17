@@ -559,6 +559,15 @@ export type Database = {
 
     Views: Record<string, never>;
     Functions: {
+      get_nearby_projects: {
+        Args: {
+          p_latitude: number;
+          p_longitude: number;
+          p_radius_meters?: number;
+          p_limit?: number;
+        };
+        Returns: Json;
+      };
       update_my_role_to_user: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;

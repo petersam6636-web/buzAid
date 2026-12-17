@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import AppProvider from "@/lib/ContextFile";
 import BottomNavigation from "@/components/BottomNavigation";
+import CustomerHeader from "@/components/CustomerHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AppProvider>
+          <CustomerHeader />
           {children}
           <BottomNavigation />
         </AppProvider>
